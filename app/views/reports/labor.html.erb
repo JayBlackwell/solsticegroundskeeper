@@ -1,0 +1,147 @@
+<% content_for :page_title, "Labor Report" %>
+
+<div class="container-fluid py-4">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col">
+      <%= link_to "← Back to Reports", reports_path, class: "btn btn-sm btn-outline-secondary mb-2" %>
+      <h1 class="h2">Labor Report</h1>
+      <p class="text-muted">Employee time tracking and labor cost analysis</p>
+    </div>
+  </div>
+
+  <!-- Report Parameters -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <h5 class="mb-0">Report Parameters</h5>
+    </div>
+    <div class="card-body">
+      <%= form_with url: labor_reports_path, method: :get, local: true do |f| %>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <%= f.label :start_date, "Start Date", class: "form-label" %>
+            <%= f.date_field :start_date, value: @start_date, class: "form-control", required: true %>
+          </div>
+          <div class="col-md-4">
+            <%= f.label :end_date, "End Date", class: "form-label" %>
+            <%= f.date_field :end_date, value: @end_date, class: "form-control", required: true %>
+          </div>
+          <div class="col-md-4">
+            <%= f.label :employee_ids, "Filter by Employees (Optional)", class: "form-label" %>
+            <%= f.select :employee_ids,
+                         options_for_select(Employee.active.order(:last_name, :first_name).map { |e| [e.full_name, e.id] }, params[:employee_ids]),
+                         { include_blank: "All Employees" },
+                         { multiple: true, class: "form-select" } %>
+          </div>
+        </div>
+        <div class="mt-3">
+          <%= f.submit "Generate Report", name: "generate", class: "btn btn-primary" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Report Results -->
+  <% if @report_data %>
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-3">
+        <div class="card border-primary">
+          <div class="card-body text-center">
+            <h3 class="display-6"><%= @report_data[:total_hours] %></h3>
+            <p class="text-muted mb-0">Total Hours</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card border-success">
+          <div class="card-body text-center">
+            <h3 class="display-6"><%= @report_data[:total_employees] %></h3>
+            <p class="text-muted mb-0">Employees</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card border-warning">
+          <div class="card-body text-center">
+            <h3 class="display-6"><%= @report_data[:summary][:overtime_hours] %></h3>
+            <p class="text-muted mb-0">Overtime Hours</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card border-info">
+          <div class="card-body text-center">
+            <h3 class="display-6">$<%= number_with_delimiter(@report_data[:summary][:total_labor_cost]) %></h3>
+            <p class="text-muted mb-0">Total Labor Cost</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Employee Breakdown -->
+    <div class="card mb-4">
+      <div class="card-header">
+        <h5 class="mb-0">Employee Breakdown</h5>
+      </div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-sm">
+            <thead>
+              <tr>
+                <th>Employee</th>
+                <th class="text-end">Total Hours</th>
+                <th class="text-end">Entries</th>
+                <th class="text-end">Labor Cost</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @report_data[:employee_breakdown].each do |data| %>
+                <tr>
+                  <td>
+                    <%= link_to data[:employee].full_name, employee_path(data[:employee]), class: "text-decoration-none" %>
+                    <br><small class="text-muted"><%= data[:employee].employee_number %></small>
+                  </td>
+                  <td class="text-end"><%= data[:total_hours] %></td>
+                  <td class="text-end"><%= data[:entry_count] %></td>
+                  <td class="text-end">$<%= number_with_delimiter(data[:labor_cost]) %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Daily Breakdown -->
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0">Daily Breakdown</h5>
+      </div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-sm">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th class="text-end">Total Hours</th>
+                <th class="text-end">Employees</th>
+                <th class="text-end">Entries</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @report_data[:daily_breakdown].each do |data| %>
+                <tr>
+                  <td><%= data[:date].strftime("%a, %b %d, %Y") %></td>
+                  <td class="text-end"><%= data[:total_hours] %></td>
+                  <td class="text-end"><%= data[:employee_count] %></td>
+                  <td class="text-end"><%= data[:entry_count] %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</div>

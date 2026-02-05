@@ -47,6 +47,12 @@ Rails.application.routes.draw do
 
   resources :certifications
 
+  # Reporting
+  resources :reports
+  get "reports/labor", to: "reports#labor", as: :labor_reports
+  get "reports/equipment_utilization", to: "reports#equipment_utilization", as: :equipment_utilization_reports
+  get "reports/safety_compliance", to: "reports#safety_compliance", as: :safety_compliance_reports
+
   # Defines the root path route ("/")
   root "workboard/jobs#index"
 end
