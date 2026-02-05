@@ -1,0 +1,183 @@
+<% content_for :page_title, @equipment.display_name %>
+
+<div class="container-fluid py-4">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col">
+      <%= link_to "← Back to Equipment", equipment_index_path, class: "btn btn-sm btn-outline-secondary mb-2" %>
+      <h1 class="h2"><%= @equipment.display_name %></h1>
+      <p class="text-muted mb-0">Equipment #<%= @equipment.equipment_number %></p>
+    </div>
+    <div class="col-auto">
+      <% if policy(@equipment).update? %>
+        <%= link_to "Edit", edit_equipment_path(@equipment), class: "btn btn-primary" %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="row">
+    <!-- Main Information -->
+    <div class="col-lg-8">
+      <!-- Basic Information -->
+      <div class="card mb-3">
+        <div class="card-header">
+          <h5 class="mb-0">Basic Information</h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <strong>Name:</strong> <%= @equipment.name %>
+            </div>
+            <div class="col-md-6">
+              <strong>Nickname:</strong> <%= @equipment.nickname || "—" %>
+            </div>
+            <div class="col-md-6">
+              <strong>Category:</strong> <%= @equipment.equipment_category&.name || "—" %>
+            </div>
+            <div class="col-md-6">
+              <strong>Status:</strong>
+              <% case @equipment.status %>
+              <% when "available" %>
+                <span class="badge bg-success">Available</span>
+              <% when "in_use" %>
+                <span class="badge bg-warning">In Use</span>
+              <% when "maintenance" %>
+                <span class="badge bg-danger">Maintenance</span>
+              <% when "out_of_service" %>
+                <span class="badge bg-secondary">Out of Service</span>
+              <% end %>
+            </div>
+            <div class="col-md-6">
+              <strong>Manufacturer:</strong> <%= @equipment.manufacturer || "—" %>
+            </div>
+            <div class="col-md-6">
+              <strong>Model:</strong> <%= @equipment.model || "—" %>
+            </div>
+            <div class="col-md-6">
+              <strong>Serial Number:</strong> <%= @equipment.serial_number || "—" %>
+            </div>
+            <div class="col-md-6">
+              <strong>Year:</strong> <%= @equipment.year || "—" %>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hour Tracking -->
+      <% if @equipment.track_hours? %>
+        <div class="card mb-3">
+          <div class="card-header">
+            <h5 class="mb-0">Hour Tracking</h5>
+          </div>
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-md-4">
+                <strong>Current Hours:</strong> <%= number_with_delimiter(@equipment.current_hours.to_i) %>
+              </div>
+              <div class="col-md-4">
+                <strong>Starting Hours:</strong> <%= number_with_delimiter(@equipment.starting_hours.to_i) %>
+              </div>
+              <div class="col-md-4">
+                <strong>Total Hours:</strong> <%= number_with_delimiter(@equipment.total_hours_logged.to_i) %>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Hour Readings -->
+        <div class="card mb-3">
+          <div class="card-header">
+            <h5 class="mb-0">Recent Hour Readings</h5>
+          </div>
+          <div class="card-body">
+            <% if @recent_hour_readings.any? %>
+              <div class="table-responsive">
+                <table class="table table-sm">
+                  <thead>
+                    <tr>
+                      <th>Date</th>
+                      <th>Hours</th>
+                      <th>Recorded By</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% @recent_hour_readings.each do |reading| %>
+                      <tr>
+                        <td><%= reading.recorded_at.strftime("%m/%d/%Y %I:%M %p") %></td>
+                        <td><%= number_with_delimiter(reading.hours.to_i) %></td>
+                        <td><%= reading.recorded_by&.full_name || "—" %></td>
+                      </tr>
+                    <% end %>
+                  </tbody>
+                </table>
+              </div>
+            <% else %>
+              <p class="text-muted mb-0">No hour readings recorded yet.</p>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+
+      <!-- Notes -->
+      <% if @equipment.notes.present? %>
+        <div class="card mb-3">
+          <div class="card-header">
+            <h5 class="mb-0">Notes</h5>
+          </div>
+          <div class="card-body">
+            <p class="mb-0"><%= simple_format(@equipment.notes) %></p>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+      <!-- Service Information -->
+      <div class="card mb-3">
+        <div class="card-header">
+          <h5 class="mb-0">Service Information</h5>
+        </div>
+        <div class="card-body">
+          <% if @equipment.last_service_date %>
+            <p><strong>Last Service:</strong><br><%= @equipment.last_service_date.strftime("%B %d, %Y") %></p>
+          <% end %>
+          <% if @equipment.next_service_due_date %>
+            <p><strong>Next Service:</strong><br>
+              <%= @equipment.next_service_due_date.strftime("%B %d, %Y") %>
+              <% if @equipment.service_due? %>
+                <br><span class="badge bg-danger">Overdue</span>
+              <% elsif @equipment.service_soon? %>
+                <br><span class="badge bg-warning">Due Soon</span>
+              <% end %>
+            </p>
+          <% end %>
+          <% if @equipment.service_interval_hours %>
+            <p><strong>Service Interval:</strong><br><%= number_with_delimiter(@equipment.service_interval_hours.to_i) %> hours</p>
+          <% end %>
+          <% unless @equipment.last_service_date || @equipment.next_service_due_date || @equipment.service_interval_hours %>
+            <p class="text-muted mb-0">No service information available</p>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Fuel Information -->
+      <% if @equipment.fuel_type.present? %>
+        <div class="card mb-3">
+          <div class="card-header">
+            <h5 class="mb-0">Fuel Information</h5>
+          </div>
+          <div class="card-body">
+            <p><strong>Fuel Type:</strong> <%= @equipment.fuel_type.upcase %></p>
+            <% if @equipment.fuel_capacity_gallons %>
+              <p><strong>Tank Capacity:</strong> <%= @equipment.fuel_capacity_gallons %> gallons</p>
+            <% end %>
+            <% if @equipment.fuel_efficiency %>
+              <p><strong>Efficiency:</strong> <%= @equipment.fuel_efficiency %> gal/hr</p>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

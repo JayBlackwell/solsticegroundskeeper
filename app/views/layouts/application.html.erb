@@ -19,50 +19,114 @@
 
   <body>
     <% if user_signed_in? %>
-      <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
-        <div class="container-fluid">
-          <%= link_to "Solstice Groundskeeper", root_path, class: "navbar-brand" %>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
+      <!-- Sidebar Navigation -->
+      <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+          <h4 class="sidebar-brand">
+            <i class="bi bi-tree"></i>
+            Solstice
+          </h4>
+        </div>
+
+        <nav class="sidebar-nav">
+          <ul class="nav flex-column">
+            <li class="nav-item">
+              <%= link_to workboard_jobs_path, class: "nav-link #{current_page?(workboard_jobs_path) ? 'active' : ''}" do %>
+                <i class="bi bi-clipboard-check"></i>
+                <span>Workboard</span>
+              <% end %>
+            </li>
+            <li class="nav-item">
+              <%= link_to employees_path, class: "nav-link #{current_page?(employees_path) ? 'active' : ''}" do %>
+                <i class="bi bi-people"></i>
+                <span>Employees</span>
+              <% end %>
+            </li>
+            <li class="nav-item">
+              <%= link_to equipment_index_path, class: "nav-link #{current_page?(equipment_index_path) ? 'active' : ''}" do %>
+                <i class="bi bi-tools"></i>
+                <span>Equipment</span>
+              <% end %>
+            </li>
+            <li class="nav-item">
+              <a href="#" class="nav-link">
+                <i class="bi bi-shield-check"></i>
+                <span>Safety</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="#" class="nav-link">
+                <i class="bi bi-bar-chart"></i>
+                <span>Reports</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="user-info">
+            <div class="user-avatar">
+              <i class="bi bi-person-circle"></i>
+            </div>
+            <div class="user-details">
+              <div class="user-name"><%= current_user.employee&.full_name || current_user.email.split('@').first %></div>
+              <div class="user-role"><%= current_user.employee&.role&.titleize || 'User' %></div>
+            </div>
+          </div>
+          <%= link_to destroy_user_session_path, method: :delete, class: "btn btn-sm btn-outline-light w-100 mt-2" do %>
+            <i class="bi bi-box-arrow-right"></i> Sign Out
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Main Content Area -->
+      <div class="main-content">
+        <!-- Top Bar -->
+        <div class="topbar">
+          <button class="btn btn-link sidebar-toggle" id="sidebarToggle">
+            <i class="bi bi-list"></i>
           </button>
-          <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav me-auto">
-              <li class="nav-item">
-                <%= link_to "Workboard", workboard_jobs_path, class: "nav-link" %>
-              </li>
-              <li class="nav-item">
-                <%= link_to "Employees", employees_path, class: "nav-link" %>
-              </li>
-            </ul>
-            <ul class="navbar-nav">
-              <li class="nav-item dropdown">
-                <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                  <%= current_user.email %>
-                </a>
-                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
-                  <li><%= link_to "Sign Out", destroy_user_session_path, method: :delete, class: "dropdown-item" %></li>
-                </ul>
-              </li>
-            </ul>
+          <div class="topbar-title">
+            <%= content_for?(:page_title) ? yield(:page_title) : 'Dashboard' %>
           </div>
         </div>
-      </nav>
-    <% end %>
 
-    <% if notice.present? %>
-      <div class="alert alert-success alert-dismissible fade show m-3" role="alert">
-        <%= notice %>
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        <!-- Flash Messages -->
+        <% if notice.present? %>
+          <div class="alert alert-success alert-dismissible fade show mx-4 mt-3" role="alert">
+            <%= notice %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        <% end %>
+
+        <% if alert.present? %>
+          <div class="alert alert-danger alert-dismissible fade show mx-4 mt-3" role="alert">
+            <%= alert %>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        <% end %>
+
+        <!-- Page Content -->
+        <div class="content-wrapper">
+          <%= yield %>
+        </div>
       </div>
+    <% else %>
+      <%= yield %>
     <% end %>
 
-    <% if alert.present? %>
-      <div class="alert alert-danger alert-dismissible fade show m-3" role="alert">
-        <%= alert %>
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-      </div>
-    <% end %>
+    <script>
+      // Sidebar toggle for mobile
+      document.addEventListener('DOMContentLoaded', function() {
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebar = document.getElementById('sidebar');
 
-    <%= yield %>
+        if (sidebarToggle && sidebar) {
+          sidebarToggle.addEventListener('click', function() {
+            sidebar.classList.toggle('show');
+          });
+        }
+      });
+    </script>
   </body>
 </html>

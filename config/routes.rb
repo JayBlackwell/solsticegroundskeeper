@@ -29,6 +29,14 @@ Rails.application.routes.draw do
     end
   end
 
+  # Equipment Management
+  resources :equipment do
+    member do
+      post :record_hours
+      post :add_fuel
+    end
+  end
+
   # Defines the root path route ("/")
   root "workboard/jobs#index"
 end

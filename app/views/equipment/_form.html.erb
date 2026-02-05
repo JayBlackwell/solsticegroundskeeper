@@ -1,0 +1,213 @@
+<%= form_with(model: @equipment, url: @equipment.persisted? ? equipment_path(@equipment) : equipment_index_path, local: true, class: "needs-validation") do |f| %>
+  <% if @equipment.errors.any? %>
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+      <h5 class="alert-heading">Please correct the following errors:</h5>
+      <ul class="mb-0">
+        <% @equipment.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  <% end %>
+
+  <!-- Basic Information -->
+  <div class="card mb-3">
+    <div class="card-header">
+      <h5 class="mb-0">Basic Information</h5>
+    </div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <%= f.label :equipment_number, class: "form-label" %>
+          <%= f.text_field :equipment_number, class: "form-control", placeholder: "Auto-generated if blank" %>
+          <small class="form-text text-muted">Leave blank to auto-generate</small>
+        </div>
+
+        <div class="col-md-6">
+          <%= f.label :status, class: "form-label required" %>
+          <%= f.select :status,
+              Equipment.statuses.keys.map { |status| [status.titleize, status] },
+              {},
+              { class: "form-select", required: true } %>
+        </div>
+
+        <div class="col-md-12">
+          <%= f.label :name, class: "form-label required" %>
+          <%= f.text_field :name, class: "form-control", required: true, placeholder: "e.g., John Deere 2653B Triplex Mower" %>
+        </div>
+
+        <div class="col-md-12">
+          <%= f.label :nickname, class: "form-label" %>
+          <%= f.text_field :nickname, class: "form-control", placeholder: "Optional short name" %>
+        </div>
+
+        <div class="col-md-6">
+          <%= f.label :equipment_category_id, "Category", class: "form-label" %>
+          <%= f.collection_select :equipment_category_id, @equipment_categories, :id, :name,
+              { include_blank: "No category" },
+              { class: "form-select" } %>
+        </div>
+
+        <div class="col-md-6">
+          <%= f.label :sort_order, class: "form-label" %>
+          <%= f.number_field :sort_order, class: "form-control", min: 0, value: @equipment.sort_order || 0 %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manufacturer Details -->
+  <div class="card mb-3">
+    <div class="card-header">
+      <h5 class="mb-0">Manufacturer Details</h5>
+    </div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <%= f.label :manufacturer, class: "form-label" %>
+          <%= f.text_field :manufacturer, class: "form-control", placeholder: "e.g., John Deere, Toro" %>
+        </div>
+
+        <div class="col-md-6">
+          <%= f.label :model, class: "form-label" %>
+          <%= f.text_field :model, class: "form-control", placeholder: "e.g., 2653B" %>
+        </div>
+
+        <div class="col-md-6">
+          <%= f.label :serial_number, class: "form-label" %>
+          <%= f.text_field :serial_number, class: "form-control" %>
+        </div>
+
+        <div class="col-md-6">
+          <%= f.label :year, class: "form-label" %>
+          <%= f.number_field :year, class: "form-control", min: 1900, max: 2100, placeholder: "YYYY" %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hour Tracking -->
+  <div class="card mb-3">
+    <div class="card-header">
+      <h5 class="mb-0">Hour Tracking</h5>
+    </div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-12">
+          <div class="form-check">
+            <%= f.check_box :track_hours, class: "form-check-input" %>
+            <%= f.label :track_hours, "Track Hours", class: "form-check-label" %>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <%= f.label :current_hours, class: "form-label" %>
+          <%= f.number_field :current_hours, class: "form-control", step: 0.1, min: 0, value: @equipment.current_hours || 0 %>
+        </div>
+
+        <div class="col-md-4">
+          <%= f.label :starting_hours, class: "form-label" %>
+          <%= f.number_field :starting_hours, class: "form-control", step: 0.1, min: 0, value: @equipment.starting_hours || 0 %>
+        </div>
+
+        <div class="col-md-4">
+          <%= f.label :service_interval_hours, class: "form-label" %>
+          <%= f.number_field :service_interval_hours, class: "form-control", step: 1, min: 0, placeholder: "e.g., 250" %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Service Dates -->
+  <div class="card mb-3">
+    <div class="card-header">
+      <h5 class="mb-0">Service Information</h5>
+    </div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <%= f.label :last_service_date, class: "form-label" %>
+          <%= f.date_field :last_service_date, class: "form-control" %>
+        </div>
+
+        <div class="col-md-6">
+          <%= f.label :next_service_due_date, class: "form-label" %>
+          <%= f.date_field :next_service_due_date, class: "form-control" %>
+        </div>
+
+        <div class="col-md-12">
+          <%= f.label :maintenance_status, class: "form-label" %>
+          <%= f.text_field :maintenance_status, class: "form-control", placeholder: "e.g., Good, Needs Attention" %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fuel Information -->
+  <div class="card mb-3">
+    <div class="card-header">
+      <h5 class="mb-0">Fuel Information</h5>
+    </div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <%= f.label :fuel_type, class: "form-label" %>
+          <%= f.select :fuel_type,
+              [["Gasoline", "gas"], ["Diesel", "diesel"], ["Electric", "electric"], ["Propane", "propane"]],
+              { include_blank: "Select fuel type" },
+              { class: "form-select" } %>
+        </div>
+
+        <div class="col-md-6">
+          <%= f.label :fuel_capacity_gallons, class: "form-label" %>
+          <%= f.number_field :fuel_capacity_gallons, class: "form-control", step: 0.1, min: 0 %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings -->
+  <div class="card mb-3">
+    <div class="card-header">
+      <h5 class="mb-0">Settings</h5>
+    </div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-12">
+          <div class="form-check">
+            <%= f.check_box :is_active, class: "form-check-input", checked: @equipment.is_active.nil? ? true : @equipment.is_active %>
+            <%= f.label :is_active, "Active", class: "form-check-label" %>
+          </div>
+
+          <div class="form-check">
+            <%= f.check_box :is_favorite, class: "form-check-input" %>
+            <%= f.label :is_favorite, "Mark as Favorite", class: "form-check-label" %>
+          </div>
+
+          <div class="form-check">
+            <%= f.check_box :show_on_display_board, class: "form-check-input" %>
+            <%= f.label :show_on_display_board, "Show on Display Board", class: "form-check-label" %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notes -->
+  <div class="card mb-3">
+    <div class="card-header">
+      <h5 class="mb-0">Notes</h5>
+    </div>
+    <div class="card-body">
+      <%= f.label :notes, "Internal Notes", class: "form-label" %>
+      <%= f.text_area :notes, rows: 4, class: "form-control", placeholder: "Any additional notes about this equipment..." %>
+    </div>
+  </div>
+
+  <!-- Form Actions -->
+  <div class="d-flex justify-content-between">
+    <%= link_to "Cancel", @equipment.persisted? ? equipment_path(@equipment) : equipment_index_path, class: "btn btn-outline-secondary" %>
+    <%= f.submit @equipment.persisted? ? "Update Equipment" : "Create Equipment", class: "btn btn-primary" %>
+  </div>
+<% end %>
