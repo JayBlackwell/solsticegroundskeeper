@@ -1,0 +1,127 @@
+<% content_for :page_title, "Safety Cards" %>
+
+<div class="container-fluid py-4">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col">
+      <div class="d-flex justify-content-between align-items-center">
+        <h1 class="h2 mb-0">Safety Cards</h1>
+        <%= link_to "New Safety Card", new_safety_card_path, class: "btn btn-primary" %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="card border-success">
+        <div class="card-body text-center">
+          <h3 class="display-6"><%= @cards_by_status[:active] %></h3>
+          <p class="text-muted mb-0">Active</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-warning">
+        <div class="card-body text-center">
+          <h3 class="display-6"><%= @cards_by_status[:draft] %></h3>
+          <p class="text-muted mb-0">Draft</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-info">
+        <div class="card-body text-center">
+          <h3 class="display-6"><%= @cards_by_status[:completed] %></h3>
+          <p class="text-muted mb-0">Completed</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-primary">
+        <div class="card-body text-center">
+          <h3 class="display-6"><%= @cards_by_status[:total] %></h3>
+          <p class="text-muted mb-0">Total</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Safety Cards Table -->
+  <div class="card">
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Title</th>
+              <th>Status</th>
+              <th>Items</th>
+              <th>Signatures</th>
+              <th>Created By</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @safety_cards.each do |card| %>
+              <tr>
+                <td><%= card.card_date.strftime("%b %d, %Y") %></td>
+                <td>
+                  <%= link_to card.title, safety_card_path(card), class: "text-decoration-none" %>
+                  <% if card.description.present? %>
+                    <br><small class="text-muted"><%= truncate(card.description, length: 60) %></small>
+                  <% end %>
+                </td>
+                <td>
+                  <% case card.status %>
+                  <% when "draft" %>
+                    <span class="badge bg-warning text-dark">Draft</span>
+                  <% when "active" %>
+                    <span class="badge bg-success">Active</span>
+                  <% when "completed" %>
+                    <span class="badge bg-info">Completed</span>
+                  <% end %>
+                </td>
+                <td>
+                  <% checked = card.safety_card_items.where(is_checked: true).count %>
+                  <% total = card.safety_card_items.count %>
+                  <%= "#{checked}/#{total}" %>
+                </td>
+                <td><%= card.safety_card_signatures.count %></td>
+                <td><%= card.created_by&.employee&.full_name || card.created_by&.email %></td>
+                <td>
+                  <div class="btn-group btn-group-sm">
+                    <%= link_to "View", safety_card_path(card), class: "btn btn-outline-primary" %>
+                    <% if card.draft? %>
+                      <%= link_to "Edit", edit_safety_card_path(card), class: "btn btn-outline-secondary" %>
+                      <%= link_to "Publish", publish_safety_card_path(card), method: :post, data: { confirm: "Publish this safety card?" }, class: "btn btn-outline-success" %>
+                    <% end %>
+                    <% if card.active? && current_user.employee && !card.signed_by?(current_user.employee) %>
+                      <%= link_to "Sign", sign_safety_card_path(card), method: :post, class: "btn btn-outline-info" %>
+                    <% end %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+
+      <% if @safety_cards.empty? %>
+        <div class="text-center py-5">
+          <i class="bi bi-shield-check text-muted" style="font-size: 4rem;"></i>
+          <p class="text-muted mt-3">No safety cards found</p>
+          <%= link_to "Create your first safety card", new_safety_card_path, class: "btn btn-primary" %>
+        </div>
+      <% end %>
+
+      <!-- Pagination -->
+      <% if @pagy.pages > 1 %>
+        <div class="mt-4">
+          <%== pagy_bootstrap_nav(@pagy) %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

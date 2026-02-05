@@ -1,0 +1,121 @@
+<% content_for :page_title, "Certifications" %>
+
+<div class="container-fluid py-4">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col">
+      <div class="d-flex justify-content-between align-items-center">
+        <h1 class="h2 mb-0">Certifications</h1>
+        <%= link_to "New Certification", new_certification_path, class: "btn btn-primary" %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="card border-success">
+        <div class="card-body text-center">
+          <h3 class="display-6"><%= @certifications_by_status[:active] %></h3>
+          <p class="text-muted mb-0">Active</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-warning">
+        <div class="card-body text-center">
+          <h3 class="display-6"><%= @certifications_by_status[:expiring_soon] %></h3>
+          <p class="text-muted mb-0">Expiring Soon</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-danger">
+        <div class="card-body text-center">
+          <h3 class="display-6"><%= @certifications_by_status[:expired] %></h3>
+          <p class="text-muted mb-0">Expired</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-primary">
+        <div class="card-body text-center">
+          <h3 class="display-6"><%= @certifications_by_status[:total] %></h3>
+          <p class="text-muted mb-0">Total</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Certifications Table -->
+  <div class="card">
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Issuing Organization</th>
+              <th>Validity Period</th>
+              <th>Required</th>
+              <th>Employees</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @certifications.each do |certification| %>
+              <tr>
+                <td>
+                  <%= link_to certification.name, certification_path(certification), class: "text-decoration-none fw-bold" %>
+                  <% if certification.description.present? %>
+                    <br><small class="text-muted"><%= truncate(certification.description, length: 60) %></small>
+                  <% end %>
+                </td>
+                <td><%= certification.issuing_organization %></td>
+                <td>
+                  <% if certification.validity_period_days %>
+                    <%= certification.validity_period_days %> days
+                    (<%= (certification.validity_period_days / 365.0).round(1) %> years)
+                  <% else %>
+                    <span class="text-muted">No expiration</span>
+                  <% end %>
+                </td>
+                <td>
+                  <% if certification.is_required? %>
+                    <span class="badge bg-danger">Required</span>
+                  <% else %>
+                    <span class="badge bg-secondary">Optional</span>
+                  <% end %>
+                </td>
+                <td>
+                  <span class="badge bg-primary"><%= certification.employees.count %> employees</span>
+                </td>
+                <td>
+                  <div class="btn-group btn-group-sm">
+                    <%= link_to "View", certification_path(certification), class: "btn btn-outline-primary" %>
+                    <%= link_to "Edit", edit_certification_path(certification), class: "btn btn-outline-secondary" %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+
+      <% if @certifications.empty? %>
+        <div class="text-center py-5">
+          <i class="bi bi-award text-muted" style="font-size: 4rem;"></i>
+          <p class="text-muted mt-3">No certifications found</p>
+          <%= link_to "Create your first certification", new_certification_path, class: "btn btn-primary" %>
+        </div>
+      <% end %>
+
+      <!-- Pagination -->
+      <% if @pagy.pages > 1 %>
+        <div class="mt-4">
+          <%== pagy_bootstrap_nav(@pagy) %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

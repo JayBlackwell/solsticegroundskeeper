@@ -1,0 +1,148 @@
+<% content_for :page_title, @safety_card.title %>
+
+<div class="container-fluid py-4">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col">
+      <%= link_to "← Back to Safety Cards", safety_cards_path, class: "btn btn-sm btn-outline-secondary mb-2" %>
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <h1 class="h2"><%= @safety_card.title %></h1>
+          <p class="text-muted mb-2">
+            <%= @safety_card.card_date.strftime("%A, %B %d, %Y") %>
+            <% case @safety_card.status %>
+            <% when "draft" %>
+              <span class="badge bg-warning text-dark ms-2">Draft</span>
+            <% when "active" %>
+              <span class="badge bg-success ms-2">Active</span>
+            <% when "completed" %>
+              <span class="badge bg-info ms-2">Completed</span>
+            <% end %>
+          </p>
+          <% if @safety_card.description.present? %>
+            <p class="mb-0"><%= @safety_card.description %></p>
+          <% end %>
+        </div>
+        <div class="btn-group">
+          <% if @safety_card.draft? %>
+            <%= link_to "Edit", edit_safety_card_path(@safety_card), class: "btn btn-outline-secondary" %>
+            <%= link_to "Publish", publish_safety_card_path(@safety_card), method: :post, data: { confirm: "Publish this safety card? Employees will be able to sign it." }, class: "btn btn-success" %>
+          <% end %>
+          <% if @safety_card.active? && current_user.employee && !@safety_card.signed_by?(current_user.employee) %>
+            <%= link_to "Sign This Card", sign_safety_card_path(@safety_card), method: :post, class: "btn btn-primary" %>
+          <% end %>
+          <% if @safety_card.draft? %>
+            <%= link_to "Delete", safety_card_path(@safety_card), method: :delete, data: { confirm: "Are you sure?" }, class: "btn btn-outline-danger" %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <!-- Safety Card Items -->
+    <div class="col-md-8">
+      <div class="card mb-4">
+        <div class="card-header">
+          <h5 class="mb-0">Safety Items</h5>
+        </div>
+        <div class="card-body">
+          <% if @safety_card_items.any? %>
+            <div class="list-group list-group-flush">
+              <% @safety_card_items.each do |item| %>
+                <div class="list-group-item d-flex align-items-start">
+                  <div class="form-check me-3">
+                    <input class="form-check-input" type="checkbox" <%= "checked" if item.is_checked %> disabled>
+                  </div>
+                  <div class="flex-grow-1">
+                    <%= item.description %>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+
+            <% checked = @safety_card_items.where(is_checked: true).count %>
+            <% total = @safety_card_items.count %>
+            <div class="mt-3">
+              <div class="progress" style="height: 25px;">
+                <div class="progress-bar bg-success" role="progressbar" style="width: <%= (checked.to_f / total * 100).round %>%" aria-valuenow="<%= checked %>" aria-valuemin="0" aria-valuemax="<%= total %>">
+                  <%= checked %> / <%= total %> Items
+                </div>
+              </div>
+            </div>
+          <% else %>
+            <p class="text-muted mb-0">No items have been added to this safety card.</p>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Notes -->
+      <% if @safety_card.notes.present? %>
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0">Notes</h5>
+          </div>
+          <div class="card-body">
+            <%= simple_format(@safety_card.notes) %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Signatures -->
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">Signatures</h5>
+        </div>
+        <div class="card-body">
+          <% if @signatures.any? %>
+            <div class="list-group list-group-flush">
+              <% @signatures.each do |signature| %>
+                <div class="list-group-item px-0">
+                  <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                      <div class="fw-bold"><%= signature.employee.full_name %></div>
+                      <small class="text-muted">
+                        <%= signature.signed_at.strftime("%b %d, %Y at %I:%M %p") %>
+                      </small>
+                    </div>
+                    <i class="bi bi-check-circle-fill text-success" style="font-size: 1.5rem;"></i>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          <% else %>
+            <p class="text-muted mb-0">No signatures yet.</p>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Card Info -->
+      <div class="card mt-3">
+        <div class="card-header">
+          <h5 class="mb-0">Card Information</h5>
+        </div>
+        <div class="card-body">
+          <dl class="row mb-0">
+            <dt class="col-sm-5">Created By:</dt>
+            <dd class="col-sm-7"><%= @safety_card.created_by&.employee&.full_name || @safety_card.created_by&.email %></dd>
+
+            <dt class="col-sm-5">Created:</dt>
+            <dd class="col-sm-7"><%= @safety_card.created_at.strftime("%b %d, %Y") %></dd>
+
+            <% if @safety_card.updated_at != @safety_card.created_at %>
+              <dt class="col-sm-5">Last Updated:</dt>
+              <dd class="col-sm-7"><%= @safety_card.updated_at.strftime("%b %d, %Y") %></dd>
+            <% end %>
+
+            <% if @safety_card.completed? %>
+              <dt class="col-sm-5">Completed:</dt>
+              <dd class="col-sm-7"><%= @safety_card.completed_at&.strftime("%b %d, %Y") || "N/A" %></dd>
+            <% end %>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

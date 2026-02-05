@@ -37,6 +37,16 @@ Rails.application.routes.draw do
     end
   end
 
+  # Safety Management
+  resources :safety_cards do
+    member do
+      post :publish
+      post :sign
+    end
+  end
+
+  resources :certifications
+
   # Defines the root path route ("/")
   root "workboard/jobs#index"
 end

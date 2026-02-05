@@ -1,0 +1,45 @@
+<%= form_with(model: @certification, local: true) do |f| %>
+  <div class="card">
+    <div class="card-body">
+      <!-- Name -->
+      <div class="mb-3">
+        <%= f.label :name, "Certification Name", class: "form-label" %>
+        <%= f.text_field :name, class: "form-control", placeholder: "e.g., Pesticide Applicator License", required: true %>
+      </div>
+
+      <!-- Issuing Organization -->
+      <div class="mb-3">
+        <%= f.label :issuing_organization, "Issuing Organization", class: "form-label" %>
+        <%= f.text_field :issuing_organization, class: "form-control", placeholder: "e.g., State Department of Agriculture", required: true %>
+      </div>
+
+      <!-- Description -->
+      <div class="mb-3">
+        <%= f.label :description, "Description", class: "form-label" %>
+        <%= f.text_area :description, class: "form-control", rows: 3, placeholder: "Brief description of this certification..." %>
+      </div>
+
+      <!-- Validity Period -->
+      <div class="mb-3">
+        <%= f.label :validity_period_days, "Validity Period (Days)", class: "form-label" %>
+        <%= f.number_field :validity_period_days, class: "form-control", placeholder: "e.g., 365 for 1 year", min: 1 %>
+        <small class="form-text text-muted">Leave blank if certification does not expire</small>
+      </div>
+
+      <!-- Required Checkbox -->
+      <div class="mb-3">
+        <div class="form-check">
+          <%= f.check_box :is_required, class: "form-check-input" %>
+          <%= f.label :is_required, "This certification is required for employees", class: "form-check-label" %>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-footer">
+      <div class="d-flex justify-content-between">
+        <%= link_to "Cancel", @certification.persisted? ? certification_path(@certification) : certifications_path, class: "btn btn-outline-secondary" %>
+        <%= f.submit "Save Certification", class: "btn btn-primary" %>
+      </div>
+    </div>
+  </div>
+<% end %>

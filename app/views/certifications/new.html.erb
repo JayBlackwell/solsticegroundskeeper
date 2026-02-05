@@ -1,0 +1,12 @@
+<% content_for :page_title, "New Certification" %>
+
+<div class="container-fluid py-4">
+  <div class="row mb-4">
+    <div class="col">
+      <%= link_to "← Back to Certifications", certifications_path, class: "btn btn-sm btn-outline-secondary mb-2" %>
+      <h1 class="h2">New Certification</h1>
+    </div>
+  </div>
+
+  <%= render "form" %>
+</div>
