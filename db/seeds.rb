@@ -73,6 +73,21 @@ fairways_team = Team.create!(
 
 # Create employees
 puts "Creating employees..."
+admin_employee = Employee.create!(
+  user: admin,
+  employee_number: "EMP000",
+  first_name: "Admin",
+  last_name: "User",
+  email: "admin@solsticegrounds.com",
+  phone: "555-0100",
+  hire_date: 3.years.ago,
+  role: :admin,
+  status: :active,
+  hourly_wage: 45.00,
+  employment_type: "full_time",
+  department: maintenance_dept
+)
+
 supervisor = Employee.create!(
   user: user1,
   employee_number: "EMP001",
