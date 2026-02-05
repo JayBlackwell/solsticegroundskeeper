@@ -1,4 +1,6 @@
 class JobEquipment < ApplicationRecord
+  self.table_name = "job_equipment"
+
   # Associations
   belongs_to :job
   belongs_to :equipment
