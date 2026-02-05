@@ -221,37 +221,6 @@
         </div>
       </div>
 
-      <!-- Contact Information -->
-      <div class="card mb-3">
-        <div class="card-header">
-          <h5 class="mb-0">Address</h5>
-        </div>
-        <div class="card-body">
-          <% if @employee.address.present? %>
-            <address class="mb-0">
-              <%= @employee.address %><br>
-              <%= @employee.city %>, <%= @employee.state %> <%= @employee.zip_code %>
-            </address>
-          <% else %>
-            <p class="text-muted mb-0">No address on file</p>
-          <% end %>
-        </div>
-      </div>
-
-      <!-- Emergency Contact -->
-      <div class="card mb-3">
-        <div class="card-header">
-          <h5 class="mb-0">Emergency Contact</h5>
-        </div>
-        <div class="card-body">
-          <% if @employee.emergency_contact_name.present? %>
-            <p><strong><%= @employee.emergency_contact_name %></strong></p>
-            <p class="mb-0"><%= @employee.emergency_contact_phone %></p>
-          <% else %>
-            <p class="text-muted mb-0">No emergency contact</p>
-          <% end %>
-        </div>
-      </div>
 
       <!-- Notes -->
       <% if @employee.notes.present? %>
