@@ -136,7 +136,7 @@ module Workboard
         :description,
         :notes,
         :location,
-        equipment_ids: []
+        equipment_item_ids: []
       )
     end
   end

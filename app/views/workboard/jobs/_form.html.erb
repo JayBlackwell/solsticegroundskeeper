@@ -50,8 +50,8 @@
 </div>
 
 <div class="mb-3">
-  <%= f.label :equipment_ids, "Equipment", class: "form-label" %>
-  <%= f.collection_check_boxes :equipment_ids, Equipment.active.order(:name), :id, :name do |b| %>
+  <%= f.label :equipment_item_ids, "Equipment", class: "form-label" %>
+  <%= f.collection_check_boxes :equipment_item_ids, Equipment.active.order(:name), :id, :name do |b| %>
     <div class="form-check">
       <%= b.check_box class: "form-check-input" %>
       <%= b.label class: "form-check-label" %>
