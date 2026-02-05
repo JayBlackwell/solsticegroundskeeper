@@ -1,0 +1,235 @@
+<div class="container-fluid py-4">
+  <div class="row mb-4">
+    <div class="col">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><%= link_to "Workboard", workboard_jobs_path %></li>
+          <li class="breadcrumb-item active"><%= @job.task&.name || "Job Details" %></li>
+        </ol>
+      </nav>
+      <h1 class="display-6"><%= @job.task&.name || "Unnamed Job" %></h1>
+    </div>
+    <div class="col-auto">
+      <%= link_to "Edit", edit_workboard_job_path(@job), class: "btn btn-secondary" %>
+      <%= link_to "Delete", workboard_job_path(@job), method: :delete, data: { confirm: "Are you sure?" }, class: "btn btn-danger" %>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-8">
+      <%# Job Details Card %>
+      <div class="card mb-4">
+        <div class="card-header">
+          <h5 class="card-title mb-0">Job Details</h5>
+        </div>
+        <div class="card-body">
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <p class="mb-1"><strong>Status:</strong></p>
+              <%= render partial: "status_badge", locals: { status: @job.status } %>
+            </div>
+            <div class="col-md-6">
+              <p class="mb-1"><strong>Priority:</strong></p>
+              <%= render partial: "priority_badge", locals: { priority: @job.priority } %>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <p class="mb-1"><strong>Assigned To:</strong></p>
+              <p><%= @job.assigned_to&.full_name || "Unassigned" %></p>
+            </div>
+            <div class="col-md-6">
+              <p class="mb-1"><strong>Assigned By:</strong></p>
+              <p><%= @job.assigned_by&.full_name || "-" %></p>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <p class="mb-1"><strong>Scheduled Date:</strong></p>
+              <p><%= @job.scheduled_date&.strftime("%B %d, %Y") || "-" %></p>
+            </div>
+            <div class="col-md-6">
+              <p class="mb-1"><strong>Due Date:</strong></p>
+              <p><%= @job.due_date&.strftime("%B %d, %Y") || "-" %></p>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <p class="mb-1"><strong>Location:</strong></p>
+            <p><%= @job.location || "-" %></p>
+          </div>
+
+          <% if @job.description.present? %>
+            <div class="mb-3">
+              <p class="mb-1"><strong>Description:</strong></p>
+              <p><%= simple_format(@job.description) %></p>
+            </div>
+          <% end %>
+
+          <% if @job.notes.present? %>
+            <div class="mb-3">
+              <p class="mb-1"><strong>Notes:</strong></p>
+              <p><%= simple_format(@job.notes) %></p>
+            </div>
+          <% end %>
+
+          <% if @job.completion_notes.present? %>
+            <div class="mb-3">
+              <p class="mb-1"><strong>Completion Notes:</strong></p>
+              <p class="alert alert-success"><%= simple_format(@job.completion_notes) %></p>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <%# Equipment Card %>
+      <% if @job.equipment_items.any? %>
+        <div class="card mb-4">
+          <div class="card-header">
+            <h5 class="card-title mb-0">Equipment</h5>
+          </div>
+          <div class="card-body">
+            <ul class="list-unstyled">
+              <% @job.equipment_items.each do |equipment| %>
+                <li class="mb-2">
+                  <i class="bi bi-gear-fill"></i>
+                  <%= equipment.name %>
+                  <span class="text-muted">(<%= equipment.equipment_number %>)</span>
+                </li>
+              <% end %>
+            </ul>
+          </div>
+        </div>
+      <% end %>
+
+      <%# Time Entries Card %>
+      <% if @time_entries.any? %>
+        <div class="card">
+          <div class="card-header">
+            <h5 class="card-title mb-0">Time Entries</h5>
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="table table-sm">
+                <thead>
+                  <tr>
+                    <th>Employee</th>
+                    <th>Clock In</th>
+                    <th>Clock Out</th>
+                    <th>Duration</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% @time_entries.each do |entry| %>
+                    <tr>
+                      <td><%= entry.employee.full_name %></td>
+                      <td><%= entry.clock_in.strftime("%I:%M %p") %></td>
+                      <td><%= entry.clock_out&.strftime("%I:%M %p") || "In Progress" %></td>
+                      <td>
+                        <% if entry.clock_out %>
+                          <%= distance_of_time_in_words(entry.clock_in, entry.clock_out) %>
+                        <% else %>
+                          <span class="badge bg-primary">Active</span>
+                        <% end %>
+                      </td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="col-md-4">
+      <%# Actions Card %>
+      <div class="card mb-4">
+        <div class="card-header">
+          <h5 class="card-title mb-0">Actions</h5>
+        </div>
+        <div class="card-body">
+          <% if @job.pending? %>
+            <% if current_user.employee %>
+              <%= button_to "Start Job", start_workboard_job_path(@job), method: :post, class: "btn btn-success w-100 mb-2" %>
+            <% end %>
+          <% elsif @job.in_progress? %>
+            <% if current_user.employee %>
+              <%= button_to "Complete Job", complete_workboard_job_path(@job), method: :post, class: "btn btn-primary w-100 mb-2" %>
+            <% end %>
+          <% elsif @job.completed? %>
+            <div class="alert alert-success">
+              <i class="bi bi-check-circle-fill"></i>
+              Job completed on <%= @job.completed_at&.strftime("%b %d at %I:%M %p") %>
+            </div>
+          <% end %>
+
+          <% if @job.pending? || @job.in_progress? %>
+            <%= link_to "Assign Employee", "#", class: "btn btn-outline-secondary w-100 mb-2", data: { bs_toggle: "modal", bs_target: "#assignModal" } %>
+          <% end %>
+        </div>
+      </div>
+
+      <%# Timeline Card %>
+      <div class="card">
+        <div class="card-header">
+          <h5 class="card-title mb-0">Timeline</h5>
+        </div>
+        <div class="card-body">
+          <ul class="list-unstyled timeline">
+            <li class="mb-3">
+              <strong>Created</strong><br>
+              <small class="text-muted"><%= @job.created_at.strftime("%b %d, %Y at %I:%M %p") %></small>
+            </li>
+            <% if @job.assigned_at %>
+              <li class="mb-3">
+                <strong>Assigned</strong><br>
+                <small class="text-muted"><%= @job.assigned_at.strftime("%b %d, %Y at %I:%M %p") %></small>
+              </li>
+            <% end %>
+            <% if @job.started_at %>
+              <li class="mb-3">
+                <strong>Started</strong><br>
+                <small class="text-muted"><%= @job.started_at.strftime("%b %d, %Y at %I:%M %p") %></small>
+              </li>
+            <% end %>
+            <% if @job.completed_at %>
+              <li class="mb-3">
+                <strong>Completed</strong><br>
+                <small class="text-muted"><%= @job.completed_at.strftime("%b %d, %Y at %I:%M %p") %></small>
+              </li>
+            <% end %>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%# Assign Employee Modal %>
+<div class="modal fade" id="assignModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <%= form_with url: assign_workboard_job_path(@job), method: :post do |f| %>
+        <div class="modal-header">
+          <h5 class="modal-title">Assign Employee</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <%= label_tag :employee_id, "Select Employee", class: "form-label" %>
+            <%= select_tag :employee_id,
+                options_from_collection_for_select(Employee.active.order(:last_name, :first_name), :id, :full_name),
+                class: "form-select" %>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <%= f.submit "Assign", class: "btn btn-primary" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

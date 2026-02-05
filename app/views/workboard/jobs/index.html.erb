@@ -1,0 +1,109 @@
+<div class="container-fluid py-4">
+  <div class="row mb-4">
+    <div class="col">
+      <h1 class="display-6">Workboard</h1>
+      <p class="text-muted">Manage daily maintenance jobs</p>
+    </div>
+    <div class="col-auto">
+      <%= link_to "New Job", new_workboard_job_path, class: "btn btn-primary" %>
+    </div>
+  </div>
+
+  <%# Status Cards %>
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="card border-warning">
+        <div class="card-body">
+          <h6 class="card-subtitle mb-2 text-warning">Pending</h6>
+          <h2 class="card-title mb-0"><%= @jobs_by_status[:pending] %></h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-primary">
+        <div class="card-body">
+          <h6 class="card-subtitle mb-2 text-primary">In Progress</h6>
+          <h2 class="card-title mb-0"><%= @jobs_by_status[:in_progress] %></h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-success">
+        <div class="card-body">
+          <h6 class="card-subtitle mb-2 text-success">Completed</h6>
+          <h2 class="card-title mb-0"><%= @jobs_by_status[:completed] %></h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-secondary">
+        <div class="card-body">
+          <h6 class="card-subtitle mb-2 text-secondary">Cancelled</h6>
+          <h2 class="card-title mb-0"><%= @jobs_by_status[:cancelled] %></h2>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <%# Jobs Table %>
+  <div class="card">
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th>Task</th>
+              <th>Assigned To</th>
+              <th>Status</th>
+              <th>Priority</th>
+              <th>Scheduled</th>
+              <th>Location</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @jobs.each do |job| %>
+              <tr>
+                <td>
+                  <%= link_to job.task&.name || "Unnamed Task", workboard_job_path(job), class: "text-decoration-none" %>
+                </td>
+                <td>
+                  <% if job.assigned_to %>
+                    <span class="badge bg-secondary"><%= job.assigned_to.full_name %></span>
+                  <% else %>
+                    <span class="text-muted">Unassigned</span>
+                  <% end %>
+                </td>
+                <td>
+                  <%= render partial: "status_badge", locals: { status: job.status } %>
+                </td>
+                <td>
+                  <%= render partial: "priority_badge", locals: { priority: job.priority } %>
+                </td>
+                <td>
+                  <%= job.scheduled_date&.strftime("%b %d, %Y") || "-" %>
+                </td>
+                <td>
+                  <%= job.location || "-" %>
+                </td>
+                <td>
+                  <div class="btn-group btn-group-sm">
+                    <%= link_to "View", workboard_job_path(job), class: "btn btn-outline-primary" %>
+                    <%= link_to "Edit", edit_workboard_job_path(job), class: "btn btn-outline-secondary" %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+
+      <% if @jobs.empty? %>
+        <div class="text-center py-5">
+          <p class="text-muted">No jobs found</p>
+          <%= link_to "Create your first job", new_workboard_job_path, class: "btn btn-primary" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

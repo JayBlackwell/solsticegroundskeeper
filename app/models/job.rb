@@ -1,11 +1,11 @@
 class Job < ApplicationRecord
   # Associations
   belongs_to :task
-  belongs_to :employee, optional: true
-  belongs_to :assigned_by, class_name: "User", foreign_key: :assigned_by_id, optional: true
+  belongs_to :assigned_to, class_name: "Employee", foreign_key: :employee_id, optional: true
+  belongs_to :assigned_by, class_name: "Employee", foreign_key: :assigned_by_id, optional: true
   has_many :time_entries, dependent: :nullify
   has_many :job_equipment, dependent: :destroy
-  has_many :equipment, through: :job_equipment
+  has_many :equipment_items, through: :job_equipment, source: :equipment
   has_one :employee_with_current_job, class_name: "Employee", foreign_key: :current_job_id, dependent: :nullify
 
   # Validations
@@ -62,6 +62,14 @@ class Job < ApplicationRecord
 
   def pending?
     status == "pending"
+  end
+
+  def paused?
+    status == "paused"
+  end
+
+  def cancelled?
+    status == "cancelled"
   end
 
   def overdue?

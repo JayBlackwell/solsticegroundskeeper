@@ -10,6 +10,17 @@ Rails.application.routes.draw do
   get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
   get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
 
+  # Workboard - Job Management
+  namespace :workboard do
+    resources :jobs do
+      member do
+        post :assign
+        post :start
+        post :complete
+      end
+    end
+  end
+
   # Defines the root path route ("/")
-  # root "posts#index"
+  root "workboard/jobs#index"
 end

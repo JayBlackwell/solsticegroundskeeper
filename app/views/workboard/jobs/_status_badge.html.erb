@@ -1,0 +1,14 @@
+<%
+  badge_class = case status.to_s
+  when "pending" then "bg-warning"
+  when "in_progress" then "bg-primary"
+  when "completed" then "bg-success"
+  when "cancelled" then "bg-secondary"
+  when "paused" then "bg-info"
+  else "bg-secondary"
+  end
+%>
+
+<span class="badge <%= badge_class %>">
+  <%= status.to_s.humanize %>
+</span>
