@@ -16,9 +16,9 @@ module Measurements
       calculate_and_create_gdd
       success(data: { weather_datum: @weather_datum })
     rescue ActiveRecord::RecordInvalid => e
-      failure(error: e.message)
+      failure(error: e.message, data: { weather_datum: @weather_datum })
     rescue StandardError => e
-      failure(error: "Failed to create weather data: #{e.message}")
+      failure(error: "Failed to create weather data: #{e.message}", data: { weather_datum: @weather_datum })
     end
 
     private

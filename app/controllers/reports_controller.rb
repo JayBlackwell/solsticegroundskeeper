@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class ReportsController < ApplicationController
-  before_action :set_report, only: [ :show, :edit, :update, :destroy, :generate ]
+  before_action :set_report, only: [ :show, :edit, :update, :destroy ]
 
   def index
     @reports = Report.includes(:created_by).ordered

@@ -4,7 +4,7 @@
   <!-- Header -->
   <div class="row mb-4">
     <div class="col">
-      <%= link_to "← Back to Weather Data", weather_data_index_path, class: "btn btn-sm btn-outline-secondary mb-2" %>
+      <%= link_to "← Back to Weather Data", weather_data_path, class: "btn btn-sm btn-outline-secondary mb-2" %>
       <div class="d-flex justify-content-between align-items-start">
         <div>
           <h1 class="h2"><%= @weather_datum.weather_date.strftime("%A, %B %d, %Y") %></h1>

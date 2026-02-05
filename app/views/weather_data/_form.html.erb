@@ -43,7 +43,7 @@
       <div class="mb-3">
         <%= f.label :data_source, "Data Source", class: "form-label" %>
         <%= f.select :data_source,
-                     options_for_select([["Manual Entry", "manual"], ["Weather API", "api"]], @weather_datum.data_source),
+                     options_for_select([["Manual Entry", "manual"], ["Weather API", "api"]], @weather_datum&.data_source || "manual"),
                      {},
                      class: "form-select" %>
       </div>
@@ -57,7 +57,7 @@
 
     <div class="card-footer">
       <div class="d-flex justify-content-between">
-        <%= link_to "Cancel", @weather_datum.persisted? ? weather_datum_path(@weather_datum) : weather_data_index_path, class: "btn btn-outline-secondary" %>
+        <%= link_to "Cancel", @weather_datum.persisted? ? weather_datum_path(@weather_datum) : weather_data_path, class: "btn btn-outline-secondary" %>
         <%= f.submit "Save Weather Data", class: "btn btn-primary" %>
       </div>
     </div>

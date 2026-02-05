@@ -65,9 +65,9 @@ class WeatherDataController < ApplicationController
     authorize @weather_datum
 
     if @weather_datum.destroy
-      redirect_to weather_data_index_path, notice: "Weather data deleted successfully."
+      redirect_to weather_data_path, notice: "Weather data deleted successfully."
     else
-      redirect_to weather_data_index_path, alert: "Failed to delete weather data."
+      redirect_to weather_data_path, alert: "Failed to delete weather data."
     end
   end
 
@@ -76,7 +76,7 @@ class WeatherDataController < ApplicationController
   def set_weather_datum
     @weather_datum = WeatherDatum.find(params[:id])
   rescue ActiveRecord::RecordNotFound
-    redirect_to weather_data_index_path, alert: "Weather data not found."
+    redirect_to weather_data_path, alert: "Weather data not found."
   end
 
   def weather_data_params
