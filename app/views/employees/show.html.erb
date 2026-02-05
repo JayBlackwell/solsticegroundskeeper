@@ -209,13 +209,13 @@
           <h5 class="mb-0">Compensation</h5>
         </div>
         <div class="card-body">
-          <% if @employee.hourly_rate.present? %>
-            <p><strong>Hourly Rate:</strong> $<%= sprintf("%.2f", @employee.hourly_rate) %>/hr</p>
+          <% if @employee.hourly_wage.present? %>
+            <p><strong>Hourly Rate:</strong> $<%= sprintf("%.2f", @employee.hourly_wage) %>/hr</p>
           <% end %>
-          <% if @employee.salary.present? %>
-            <p><strong>Annual Salary:</strong> $<%= number_with_delimiter(sprintf("%.2f", @employee.salary)) %></p>
+          <% if @employee.salary_annual.present? %>
+            <p><strong>Annual Salary:</strong> $<%= number_with_delimiter(sprintf("%.2f", @employee.salary_annual)) %></p>
           <% end %>
-          <% if @employee.hourly_rate.blank? && @employee.salary.blank? %>
+          <% if @employee.hourly_wage.blank? && @employee.salary_annual.blank? %>
             <p class="text-muted mb-0">No compensation information</p>
           <% end %>
         </div>
