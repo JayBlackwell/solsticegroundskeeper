@@ -53,6 +53,16 @@ Rails.application.routes.draw do
   get "reports/equipment_utilization", to: "reports#equipment_utilization", as: :equipment_utilization_reports
   get "reports/safety_compliance", to: "reports#safety_compliance", as: :safety_compliance_reports
 
+  # Measurements - Weather & GDD
+  resources :weather_data, controller: "weather_data"
+
+  resources :growing_degree_days, only: [ :index ] do
+    collection do
+      get :dashboard
+      post :calculate
+    end
+  end
+
   # Defines the root path route ("/")
   root "workboard/jobs#index"
 end

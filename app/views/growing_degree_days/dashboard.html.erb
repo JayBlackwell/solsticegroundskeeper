@@ -1,0 +1,147 @@
+<% content_for :page_title, "GDD Dashboard" %>
+
+<div class="container-fluid py-4">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col">
+      <h1 class="h2">Growing Degree Days Dashboard</h1>
+      <p class="text-muted"><%= @current_year %> Season Overview (Base <%= @base_temperature %>°F)</p>
+    </div>
+  </div>
+
+  <!-- Summary Card -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-12">
+      <div class="card border-primary">
+        <div class="card-body text-center">
+          <h2 class="display-3 mb-0"><%= @current_cumulative.round(2) %></h2>
+          <p class="text-muted mb-0">Cumulative GDD for <%= @current_year %> (as of <%= Date.current.strftime("%B %d") %>)</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <!-- Monthly Breakdown -->
+    <div class="col-md-8">
+      <div class="card mb-4">
+        <div class="card-header">
+          <h5 class="mb-0">Monthly GDD Accumulation</h5>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Month</th>
+                  <th class="text-end">GDD Accumulated</th>
+                  <th class="text-end">% of Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% total_gdd = @monthly_breakdown.sum { |m| m[:gdd] } %>
+                <% @monthly_breakdown.each do |data| %>
+                  <tr>
+                    <td><%= data[:month] %></td>
+                    <td class="text-end"><%= data[:gdd] %></td>
+                    <td class="text-end">
+                      <% if total_gdd > 0 %>
+                        <%= ((data[:gdd] / total_gdd) * 100).round(1) %>%
+                      <% else %>
+                        -
+                      <% end %>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+              <tfoot>
+                <tr class="fw-bold">
+                  <td>Total</td>
+                  <td class="text-end"><%= total_gdd.round(2) %></td>
+                  <td class="text-end">100%</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Weather -->
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">Recent Weather (Last 7 Days)</h5>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-sm">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th class="text-end">High</th>
+                  <th class="text-end">Low</th>
+                  <th class="text-end">Avg</th>
+                  <th class="text-end">Precip</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% @recent_weather.each do |weather| %>
+                  <tr>
+                    <td><%= link_to weather.weather_date.strftime("%a, %b %d"), weather_datum_path(weather), class: "text-decoration-none" %></td>
+                    <td class="text-end"><%= weather.temp_high_f ? "#{weather.temp_high_f}°F" : "-" %></td>
+                    <td class="text-end"><%= weather.temp_low_f ? "#{weather.temp_low_f}°F" : "-" %></td>
+                    <td class="text-end"><%= weather.temp_avg_f ? "#{weather.temp_avg_f}°F" : "-" %></td>
+                    <td class="text-end"><%= weather.precipitation_inches ? "#{weather.precipitation_inches}\"" : "-" %></td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-md-4">
+      <div class="card mb-3">
+        <div class="card-header">
+          <h5 class="mb-0">Quick Actions</h5>
+        </div>
+        <div class="card-body">
+          <%= link_to "View Full GDD Report", growing_degree_days_path, class: "btn btn-primary w-100 mb-2" %>
+          <%= link_to "Add Weather Data", new_weather_datum_path, class: "btn btn-outline-primary w-100 mb-2" %>
+          <%= link_to "View Weather History", weather_data_index_path, class: "btn btn-outline-secondary w-100" %>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">GDD Information</h5>
+        </div>
+        <div class="card-body">
+          <h6>What are Growing Degree Days?</h6>
+          <p class="small">GDD are a measure of heat accumulation used to predict plant and pest development. They are calculated as the daily average temperature minus a base temperature.</p>
+
+          <h6 class="mt-3">Common Base Temperatures:</h6>
+          <ul class="small mb-0">
+            <li><strong>32°F</strong> - Cool season grasses</li>
+            <li><strong>40°F</strong> - Some cool season crops</li>
+            <li><strong>50°F</strong> - Most turf and warm season crops</li>
+          </ul>
+
+          <hr>
+
+          <div class="mt-3">
+            <%= form_with url: dashboard_growing_degree_days_path, method: :get, local: true do |f| %>
+              <%= f.label :base_temperature, "Change Base Temperature:", class: "form-label small" %>
+              <%= f.select :base_temperature,
+                           options_for_select([[32, 32], [40, 40], [50, 50], [60, 60]], @base_temperature),
+                           {},
+                           class: "form-select form-select-sm mb-2" %>
+              <%= f.submit "Update Dashboard", class: "btn btn-sm btn-primary w-100" %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

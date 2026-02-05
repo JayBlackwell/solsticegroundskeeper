@@ -60,6 +60,12 @@
                 <span>Reports</span>
               <% end %>
             </li>
+            <li class="nav-item">
+              <%= link_to dashboard_growing_degree_days_path, class: "nav-link #{current_page?(dashboard_growing_degree_days_path) || current_page?(growing_degree_days_path) || current_page?(weather_data_index_path) ? 'active' : ''}" do %>
+                <i class="bi bi-thermometer-half"></i>
+                <span>Measurements</span>
+              <% end %>
+            </li>
           </ul>
         </nav>
 

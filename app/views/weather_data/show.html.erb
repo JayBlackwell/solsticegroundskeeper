@@ -1,0 +1,147 @@
+<% content_for :page_title, "Weather Data - #{@weather_datum.weather_date.strftime('%B %d, %Y')}" %>
+
+<div class="container-fluid py-4">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col">
+      <%= link_to "← Back to Weather Data", weather_data_index_path, class: "btn btn-sm btn-outline-secondary mb-2" %>
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <h1 class="h2"><%= @weather_datum.weather_date.strftime("%A, %B %d, %Y") %></h1>
+          <p class="text-muted mb-0">Weather data for this date</p>
+        </div>
+        <div class="btn-group">
+          <%= link_to "Edit", edit_weather_datum_path(@weather_datum), class: "btn btn-outline-secondary" %>
+          <%= link_to "Delete", weather_datum_path(@weather_datum), method: :delete, data: { confirm: "Are you sure?" }, class: "btn btn-outline-danger" %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <!-- Weather Details -->
+    <div class="col-md-8">
+      <div class="card mb-4">
+        <div class="card-header">
+          <h5 class="mb-0">Temperature & Conditions</h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-4">
+            <div class="col-md-4 text-center">
+              <div class="p-3 bg-light rounded">
+                <h2 class="display-4 text-danger mb-0"><%= @weather_datum.temp_high_f || "-" %>°</h2>
+                <p class="text-muted mb-0">High</p>
+              </div>
+            </div>
+            <div class="col-md-4 text-center">
+              <div class="p-3 bg-light rounded">
+                <h2 class="display-4 text-primary mb-0"><%= @weather_datum.temp_low_f || "-" %>°</h2>
+                <p class="text-muted mb-0">Low</p>
+              </div>
+            </div>
+            <div class="col-md-4 text-center">
+              <div class="p-3 bg-light rounded">
+                <h2 class="display-4 text-success mb-0"><%= @weather_datum.temp_avg_f || "-" %>°</h2>
+                <p class="text-muted mb-0">Average</p>
+              </div>
+            </div>
+          </div>
+
+          <hr class="my-4">
+
+          <dl class="row mb-0">
+            <dt class="col-sm-4">Precipitation:</dt>
+            <dd class="col-sm-8">
+              <% if @weather_datum.had_precipitation? %>
+                <%= @weather_datum.precipitation_inches %> inches
+              <% else %>
+                <span class="text-muted">None recorded</span>
+              <% end %>
+            </dd>
+
+            <dt class="col-sm-4">Humidity:</dt>
+            <dd class="col-sm-8"><%= @weather_datum.humidity_avg_percent ? "#{@weather_datum.humidity_avg_percent}%" : "-" %></dd>
+
+            <dt class="col-sm-4">Wind Speed (Avg):</dt>
+            <dd class="col-sm-8"><%= @weather_datum.wind_speed_avg_mph ? "#{@weather_datum.wind_speed_avg_mph} mph" : "-" %></dd>
+
+            <dt class="col-sm-4">Wind Speed (Max):</dt>
+            <dd class="col-sm-8"><%= @weather_datum.wind_speed_max_mph ? "#{@weather_datum.wind_speed_max_mph} mph" : "-" %></dd>
+
+            <dt class="col-sm-4">Temperature Range:</dt>
+            <dd class="col-sm-8"><%= @weather_datum.temperature_range ? "#{@weather_datum.temperature_range}°F" : "-" %></dd>
+          </dl>
+
+          <% if @weather_datum.notes.present? %>
+            <hr class="my-4">
+            <h6 class="mb-2">Notes</h6>
+            <p class="mb-0"><%= simple_format(@weather_datum.notes) %></p>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Growing Degree Days -->
+      <% if @gdd_record %>
+        <div class="card">
+          <div class="card-header">
+            <h5 class="mb-0">Growing Degree Days (Base <%= @gdd_record.base_temperature_f %>°F)</h5>
+          </div>
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="p-3 bg-light rounded text-center">
+                  <h3 class="display-6 mb-0"><%= @gdd_record.daily_gdd.round(2) %></h3>
+                  <p class="text-muted mb-0">Daily GDD</p>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="p-3 bg-light rounded text-center">
+                  <h3 class="display-6 mb-0"><%= @gdd_record.cumulative_gdd.round(2) %></h3>
+                  <p class="text-muted mb-0">Cumulative GDD</p>
+                </div>
+              </div>
+            </div>
+            <div class="mt-3 text-center">
+              <%= link_to "View Full GDD Report", growing_degree_days_path, class: "btn btn-sm btn-outline-primary" %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Sidebar Info -->
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">Entry Information</h5>
+        </div>
+        <div class="card-body">
+          <dl class="mb-0">
+            <dt>Data Source:</dt>
+            <dd>
+              <% case @weather_datum.data_source %>
+              <% when "api" %>
+                <span class="badge bg-info">Weather API</span>
+              <% when "manual" %>
+                <span class="badge bg-secondary">Manual Entry</span>
+              <% else %>
+                <span class="badge bg-secondary"><%= @weather_datum.data_source&.titleize || "Unknown" %></span>
+              <% end %>
+            </dd>
+
+            <dt class="mt-3">Recorded By:</dt>
+            <dd><%= @weather_datum.recorded_by&.email || "System" %></dd>
+
+            <dt class="mt-3">Created:</dt>
+            <dd><%= @weather_datum.created_at.strftime("%b %d, %Y at %I:%M %p") %></dd>
+
+            <% if @weather_datum.updated_at != @weather_datum.created_at %>
+              <dt class="mt-3">Last Updated:</dt>
+              <dd><%= @weather_datum.updated_at.strftime("%b %d, %Y at %I:%M %p") %></dd>
+            <% end %>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

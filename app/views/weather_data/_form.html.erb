@@ -1,0 +1,65 @@
+<%= form_with(model: @weather_datum, local: true) do |f| %>
+  <div class="card">
+    <div class="card-body">
+      <!-- Date -->
+      <div class="mb-3">
+        <%= f.label :weather_date, "Date", class: "form-label" %>
+        <%= f.date_field :weather_date, class: "form-control", required: true %>
+      </div>
+
+      <!-- Temperature Fields -->
+      <div class="row g-3 mb-3">
+        <div class="col-md-4">
+          <%= f.label :temp_high_f, "High Temperature (°F)", class: "form-label" %>
+          <%= f.number_field :temp_high_f, class: "form-control", step: 0.1, placeholder: "e.g., 75.5" %>
+        </div>
+        <div class="col-md-4">
+          <%= f.label :temp_low_f, "Low Temperature (°F)", class: "form-label" %>
+          <%= f.number_field :temp_low_f, class: "form-control", step: 0.1, placeholder: "e.g., 55.2" %>
+        </div>
+        <div class="col-md-4">
+          <%= f.label :precipitation_inches, "Precipitation (inches)", class: "form-label" %>
+          <%= f.number_field :precipitation_inches, class: "form-control", step: 0.01, min: 0, placeholder: "e.g., 0.25" %>
+        </div>
+      </div>
+
+      <!-- Weather Conditions -->
+      <div class="row g-3 mb-3">
+        <div class="col-md-4">
+          <%= f.label :humidity_avg_percent, "Average Humidity (%)", class: "form-label" %>
+          <%= f.number_field :humidity_avg_percent, class: "form-control", min: 0, max: 100, placeholder: "e.g., 65" %>
+        </div>
+        <div class="col-md-4">
+          <%= f.label :wind_speed_avg_mph, "Average Wind Speed (mph)", class: "form-label" %>
+          <%= f.number_field :wind_speed_avg_mph, class: "form-control", min: 0, placeholder: "e.g., 10" %>
+        </div>
+        <div class="col-md-4">
+          <%= f.label :wind_speed_max_mph, "Max Wind Speed (mph)", class: "form-label" %>
+          <%= f.number_field :wind_speed_max_mph, class: "form-control", min: 0, placeholder: "e.g., 25" %>
+        </div>
+      </div>
+
+      <!-- Data Source -->
+      <div class="mb-3">
+        <%= f.label :data_source, "Data Source", class: "form-label" %>
+        <%= f.select :data_source,
+                     options_for_select([["Manual Entry", "manual"], ["Weather API", "api"]], @weather_datum.data_source),
+                     {},
+                     class: "form-select" %>
+      </div>
+
+      <!-- Notes -->
+      <div class="mb-3">
+        <%= f.label :notes, "Notes", class: "form-label" %>
+        <%= f.text_area :notes, class: "form-control", rows: 3, placeholder: "Additional observations or notes..." %>
+      </div>
+    </div>
+
+    <div class="card-footer">
+      <div class="d-flex justify-content-between">
+        <%= link_to "Cancel", @weather_datum.persisted? ? weather_datum_path(@weather_datum) : weather_data_index_path, class: "btn btn-outline-secondary" %>
+        <%= f.submit "Save Weather Data", class: "btn btn-primary" %>
+      </div>
+    </div>
+  </div>
+<% end %>
