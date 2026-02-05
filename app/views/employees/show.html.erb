@@ -1,0 +1,269 @@
+<div class="container-fluid py-4">
+  <!-- Header -->
+  <div class="row mb-4">
+    <div class="col">
+      <%= link_to "← Back to Employees", employees_path, class: "btn btn-sm btn-outline-secondary mb-2" %>
+      <h1 class="h2"><%= @employee.full_name %></h1>
+      <p class="text-muted mb-0">Employee #<%= @employee.employee_number %></p>
+    </div>
+    <div class="col-auto">
+      <%= link_to "Edit", edit_employee_path(@employee), class: "btn btn-primary" %>
+    </div>
+  </div>
+
+  <div class="row">
+    <!-- Employee Details -->
+    <div class="col-lg-8">
+      <!-- Basic Information -->
+      <div class="card mb-3">
+        <div class="card-header">
+          <h5 class="mb-0">Basic Information</h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <strong>Role:</strong>
+              <span class="badge bg-secondary"><%= @employee.role.titleize %></span>
+            </div>
+            <div class="col-md-6">
+              <strong>Status:</strong>
+              <% case @employee.status %>
+              <% when "active" %>
+                <span class="badge bg-success">Active</span>
+              <% when "inactive" %>
+                <span class="badge bg-secondary">Inactive</span>
+              <% when "terminated" %>
+                <span class="badge bg-danger">Terminated</span>
+              <% when "on_leave" %>
+                <span class="badge bg-warning">On Leave</span>
+              <% end %>
+            </div>
+            <div class="col-md-6">
+              <strong>Department:</strong> <%= @employee.department&.name || "Not assigned" %>
+            </div>
+            <div class="col-md-6">
+              <strong>Team:</strong> <%= @employee.team&.name || "Not assigned" %>
+            </div>
+            <div class="col-md-6">
+              <strong>Email:</strong> <%= @employee.email || "—" %>
+            </div>
+            <div class="col-md-6">
+              <strong>Phone:</strong> <%= @employee.phone || "—" %>
+            </div>
+            <div class="col-md-6">
+              <strong>Hire Date:</strong> <%= @employee.hire_date&.strftime("%B %d, %Y") || "—" %>
+            </div>
+            <div class="col-md-6">
+              <strong>Birth Date:</strong> <%= @employee.birth_date&.strftime("%B %d, %Y") || "—" %>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Current Status -->
+      <div class="card mb-3">
+        <div class="card-header">
+          <h5 class="mb-0">Current Status</h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <strong>Clocked In:</strong>
+              <% if @employee.clocked_in? %>
+                <span class="badge bg-success">Yes</span>
+                <small class="text-muted d-block mt-1">
+                  Since <%= @employee.clocked_in_at.strftime("%I:%M %p") %>
+                </small>
+              <% else %>
+                <span class="badge bg-secondary">No</span>
+              <% end %>
+            </div>
+            <div class="col-md-6">
+              <strong>Current Job:</strong>
+              <% if @employee.current_job %>
+                <%= link_to "#{@employee.current_job.task.name}", workboard_job_path(@employee.current_job), class: "text-decoration-none" %>
+              <% else %>
+                <span class="text-muted">No active job</span>
+              <% end %>
+            </div>
+          </div>
+
+          <!-- Clock In/Out Actions -->
+          <div class="mt-3">
+            <% if @employee.active? %>
+              <% if @employee.clocked_in? %>
+                <%= button_to "Clock Out", clock_out_employee_path(@employee), method: :post, class: "btn btn-danger" %>
+              <% else %>
+                <%= button_to "Clock In", clock_in_employee_path(@employee), method: :post, class: "btn btn-success" %>
+              <% end %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Access & Permissions -->
+      <div class="card mb-3">
+        <div class="card-header">
+          <h5 class="mb-0">Access & Permissions</h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <strong>Kiosk Access:</strong>
+              <%= @employee.kiosk_access? ? '<span class="badge bg-success">Enabled</span>'.html_safe : '<span class="badge bg-secondary">Disabled</span>'.html_safe %>
+            </div>
+            <div class="col-md-4">
+              <strong>Mobile App:</strong>
+              <%= @employee.mobile_app_access? ? '<span class="badge bg-success">Enabled</span>'.html_safe : '<span class="badge bg-secondary">Disabled</span>'.html_safe %>
+            </div>
+            <div class="col-md-4">
+              <strong>Display Board:</strong>
+              <%= @employee.show_on_display_board? ? '<span class="badge bg-success">Shown</span>'.html_safe : '<span class="badge bg-secondary">Hidden</span>'.html_safe %>
+            </div>
+            <% if @employee.kiosk_pin.present? %>
+              <div class="col-md-12">
+                <strong>Kiosk PIN:</strong> <code>•••••</code>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Time Entries -->
+      <div class="card mb-3">
+        <div class="card-header">
+          <h5 class="mb-0">Recent Time Entries</h5>
+        </div>
+        <div class="card-body">
+          <% if @time_entries.any? %>
+            <div class="table-responsive">
+              <table class="table table-sm">
+                <thead>
+                  <tr>
+                    <th>Job</th>
+                    <th>Clock In</th>
+                    <th>Clock Out</th>
+                    <th>Hours</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% @time_entries.each do |entry| %>
+                    <tr>
+                      <td>
+                        <% if entry.job %>
+                          <%= link_to entry.job.task.name, workboard_job_path(entry.job), class: "text-decoration-none" %>
+                        <% else %>
+                          <span class="text-muted">General Time</span>
+                        <% end %>
+                      </td>
+                      <td><%= entry.clock_in.strftime("%m/%d/%Y %I:%M %p") %></td>
+                      <td>
+                        <%= entry.clock_out ? entry.clock_out.strftime("%m/%d/%Y %I:%M %p") : '<span class="badge bg-success">Active</span>'.html_safe %>
+                      </td>
+                      <td><%= entry.hours_worked ? "#{entry.hours_worked} hrs" : "—" %></td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          <% else %>
+            <p class="text-muted mb-0">No time entries recorded yet.</p>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Recent Jobs -->
+      <div class="card mb-3">
+        <div class="card-header">
+          <h5 class="mb-0">Recent Jobs</h5>
+        </div>
+        <div class="card-body">
+          <% if @recent_jobs.any? %>
+            <div class="list-group list-group-flush">
+              <% @recent_jobs.each do |job| %>
+                <div class="list-group-item px-0">
+                  <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                      <%= link_to job.task.name, workboard_job_path(job), class: "text-decoration-none" %>
+                      <small class="text-muted d-block"><%= job.scheduled_date&.strftime("%m/%d/%Y") || "—" %></small>
+                    </div>
+                    <span class="badge bg-<%= job.status == 'completed' ? 'success' : job.status == 'in_progress' ? 'warning' : 'secondary' %>">
+                      <%= job.status.titleize %>
+                    </span>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          <% else %>
+            <p class="text-muted mb-0">No jobs assigned yet.</p>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+      <!-- Compensation -->
+      <div class="card mb-3">
+        <div class="card-header">
+          <h5 class="mb-0">Compensation</h5>
+        </div>
+        <div class="card-body">
+          <% if @employee.hourly_rate.present? %>
+            <p><strong>Hourly Rate:</strong> $<%= sprintf("%.2f", @employee.hourly_rate) %>/hr</p>
+          <% end %>
+          <% if @employee.salary.present? %>
+            <p><strong>Annual Salary:</strong> $<%= number_with_delimiter(sprintf("%.2f", @employee.salary)) %></p>
+          <% end %>
+          <% if @employee.hourly_rate.blank? && @employee.salary.blank? %>
+            <p class="text-muted mb-0">No compensation information</p>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Contact Information -->
+      <div class="card mb-3">
+        <div class="card-header">
+          <h5 class="mb-0">Address</h5>
+        </div>
+        <div class="card-body">
+          <% if @employee.address.present? %>
+            <address class="mb-0">
+              <%= @employee.address %><br>
+              <%= @employee.city %>, <%= @employee.state %> <%= @employee.zip_code %>
+            </address>
+          <% else %>
+            <p class="text-muted mb-0">No address on file</p>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Emergency Contact -->
+      <div class="card mb-3">
+        <div class="card-header">
+          <h5 class="mb-0">Emergency Contact</h5>
+        </div>
+        <div class="card-body">
+          <% if @employee.emergency_contact_name.present? %>
+            <p><strong><%= @employee.emergency_contact_name %></strong></p>
+            <p class="mb-0"><%= @employee.emergency_contact_phone %></p>
+          <% else %>
+            <p class="text-muted mb-0">No emergency contact</p>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Notes -->
+      <% if @employee.notes.present? %>
+        <div class="card mb-3">
+          <div class="card-header">
+            <h5 class="mb-0">Notes</h5>
+          </div>
+          <div class="card-body">
+            <p class="mb-0"><%= simple_format(@employee.notes) %></p>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

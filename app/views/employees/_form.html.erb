@@ -1,0 +1,232 @@
+<%= form_with(model: @employee, local: true, class: "needs-validation") do |f| %>
+  <% if @employee.errors.any? %>
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+      <h5 class="alert-heading">Please correct the following errors:</h5>
+      <ul class="mb-0">
+        <% @employee.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  <% end %>
+
+  <!-- Basic Information -->
+  <div class="card mb-3">
+    <div class="card-header">
+      <h5 class="mb-0">Basic Information</h5>
+    </div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <%= f.label :employee_number, class: "form-label" %>
+          <%= f.text_field :employee_number, class: "form-control", placeholder: "Auto-generated if blank" %>
+          <small class="form-text text-muted">Leave blank to auto-generate</small>
+        </div>
+
+        <div class="col-md-6">
+          <%= f.label :role, class: "form-label required" %>
+          <%= f.select :role,
+              Employee.roles.keys.map { |role| [role.titleize, role] },
+              { include_blank: "Select role..." },
+              { class: "form-select", required: true } %>
+        </div>
+
+        <div class="col-md-6">
+          <%= f.label :first_name, class: "form-label required" %>
+          <%= f.text_field :first_name, class: "form-control", required: true %>
+        </div>
+
+        <div class="col-md-6">
+          <%= f.label :last_name, class: "form-label required" %>
+          <%= f.text_field :last_name, class: "form-control", required: true %>
+        </div>
+
+        <div class="col-md-6">
+          <%= f.label :email, class: "form-label" %>
+          <%= f.email_field :email, class: "form-control", placeholder: "employee@example.com" %>
+        </div>
+
+        <div class="col-md-6">
+          <%= f.label :phone, class: "form-label" %>
+          <%= f.text_field :phone, class: "form-control", placeholder: "(555) 555-5555" %>
+        </div>
+
+        <div class="col-md-6">
+          <%= f.label :hire_date, class: "form-label" %>
+          <%= f.date_field :hire_date, class: "form-control" %>
+        </div>
+
+        <div class="col-md-6">
+          <%= f.label :birth_date, class: "form-label" %>
+          <%= f.date_field :birth_date, class: "form-control" %>
+        </div>
+
+        <div class="col-md-6">
+          <%= f.label :status, class: "form-label required" %>
+          <%= f.select :status,
+              Employee.statuses.keys.map { |status| [status.titleize, status] },
+              {},
+              { class: "form-select", required: true } %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Organization -->
+  <div class="card mb-3">
+    <div class="card-header">
+      <h5 class="mb-0">Organization</h5>
+    </div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <%= f.label :department_id, "Department", class: "form-label" %>
+          <%= f.collection_select :department_id, @departments, :id, :name,
+              { include_blank: "No department" },
+              { class: "form-select" } %>
+        </div>
+
+        <div class="col-md-6">
+          <%= f.label :team_id, "Team", class: "form-label" %>
+          <%= f.collection_select :team_id, @teams, :id, :name,
+              { include_blank: "No team" },
+              { class: "form-select" } %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Compensation -->
+  <div class="card mb-3">
+    <div class="card-header">
+      <h5 class="mb-0">Compensation</h5>
+    </div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <%= f.label :hourly_rate, class: "form-label" %>
+          <div class="input-group">
+            <span class="input-group-text">$</span>
+            <%= f.number_field :hourly_rate, class: "form-control", step: 0.01, min: 0, placeholder: "0.00" %>
+            <span class="input-group-text">/hr</span>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <%= f.label :salary, "Annual Salary", class: "form-label" %>
+          <div class="input-group">
+            <span class="input-group-text">$</span>
+            <%= f.number_field :salary, class: "form-control", step: 0.01, min: 0, placeholder: "0.00" %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Access & Permissions -->
+  <div class="card mb-3">
+    <div class="card-header">
+      <h5 class="mb-0">Access & Permissions</h5>
+    </div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <%= f.label :kiosk_pin, "Kiosk PIN (6 digits)", class: "form-label" %>
+          <%= f.text_field :kiosk_pin, class: "form-control", maxlength: 6, placeholder: "123456" %>
+        </div>
+
+        <div class="col-md-12">
+          <div class="form-check">
+            <%= f.check_box :kiosk_access, class: "form-check-input" %>
+            <%= f.label :kiosk_access, "Kiosk Access", class: "form-check-label" %>
+          </div>
+
+          <div class="form-check">
+            <%= f.check_box :mobile_app_access, class: "form-check-input" %>
+            <%= f.label :mobile_app_access, "Mobile App Access", class: "form-check-label" %>
+          </div>
+
+          <div class="form-check">
+            <%= f.check_box :show_on_display_board, class: "form-check-input" %>
+            <%= f.label :show_on_display_board, "Show on Display Board", class: "form-check-label" %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Address -->
+  <div class="card mb-3">
+    <div class="card-header">
+      <h5 class="mb-0">Address</h5>
+    </div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-12">
+          <%= f.label :address, "Street Address", class: "form-label" %>
+          <%= f.text_field :address, class: "form-control", placeholder: "123 Main St" %>
+        </div>
+
+        <div class="col-md-5">
+          <%= f.label :city, class: "form-label" %>
+          <%= f.text_field :city, class: "form-control" %>
+        </div>
+
+        <div class="col-md-4">
+          <%= f.label :state, class: "form-label" %>
+          <%= f.text_field :state, class: "form-control", maxlength: 2, placeholder: "CA" %>
+        </div>
+
+        <div class="col-md-3">
+          <%= f.label :zip_code, class: "form-label" %>
+          <%= f.text_field :zip_code, class: "form-control", placeholder: "12345" %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Emergency Contact -->
+  <div class="card mb-3">
+    <div class="card-header">
+      <h5 class="mb-0">Emergency Contact</h5>
+    </div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <%= f.label :emergency_contact_name, class: "form-label" %>
+          <%= f.text_field :emergency_contact_name, class: "form-control" %>
+        </div>
+
+        <div class="col-md-6">
+          <%= f.label :emergency_contact_phone, class: "form-label" %>
+          <%= f.text_field :emergency_contact_phone, class: "form-control", placeholder: "(555) 555-5555" %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notes -->
+  <div class="card mb-3">
+    <div class="card-header">
+      <h5 class="mb-0">Notes</h5>
+    </div>
+    <div class="card-body">
+      <%= f.label :notes, "Internal Notes", class: "form-label" %>
+      <%= f.text_area :notes, rows: 4, class: "form-control", placeholder: "Any additional notes about this employee..." %>
+    </div>
+  </div>
+
+  <!-- Form Actions -->
+  <div class="d-flex justify-content-between">
+    <%= link_to "Cancel", @employee.persisted? ? employee_path(@employee) : employees_path, class: "btn btn-outline-secondary" %>
+    <%= f.submit @employee.persisted? ? "Update Employee" : "Create Employee", class: "btn btn-primary" %>
+  </div>
+<% end %>
+
+<style>
+  .form-label.required::after {
+    content: " *";
+    color: #dc3545;
+  }
+</style>

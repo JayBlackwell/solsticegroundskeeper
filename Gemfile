@@ -61,3 +61,5 @@ group :test do
   gem "selenium-webdriver", "~> 4.16"
   gem "simplecov", "~> 0.22", require: false
 end
+
+gem "rubocop-rails-omakase", "~> 1.1", group: :development

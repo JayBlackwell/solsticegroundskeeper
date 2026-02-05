@@ -21,6 +21,14 @@ Rails.application.routes.draw do
     end
   end
 
+  # Employee Management
+  resources :employees do
+    member do
+      post :clock_in
+      post :clock_out
+    end
+  end
+
   # Defines the root path route ("/")
   root "workboard/jobs#index"
 end
