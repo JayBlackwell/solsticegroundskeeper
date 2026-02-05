@@ -1,106 +1,484 @@
-// Golf Genius Design System Colors
-$golf-genius-orange: #FF6633;
-$dark-teal: #005279;
-$light-gray-bg: #F7F7F7;
-$success-green: #07BC0C;
-$error-red: #E74C3C;
-$warning-yellow: #F1C40F;
-$info-blue: #3498DB;
-$text-primary: #212529;
-$text-secondary: #757575;
+// Professional Golf Course Management Design System
+// Inspired by taskTracker - clean, professional, nature-focused
+
+// Color System
+$primary-gold: #D4A017;         // Main action color - dark golden yellow
+$primary-gold-hover: #B8860B;   // Hover state - darker gold
+$success-green: #4FBD60;
+$error-red: #dc3545;
+$warning-orange: #ffc107;
+$info-blue: #17a2b8;
+
+// Neutrals
+$neutral-50: #f8f9fa;
+$neutral-100: #f1f3f5;
+$neutral-200: #e4e9eb;
+$neutral-300: #dee2e6;
+$neutral-400: #adb5bd;
+$neutral-600: #6c757d;
+$neutral-700: #495057;
+$neutral-800: #343a40;
+$neutral-900: #212529;
 
 // Override Bootstrap variables
-$primary: $golf-genius-orange;
-$secondary: $dark-teal;
+$primary: $primary-gold;
+$secondary: $neutral-600;
 $success: $success-green;
 $danger: $error-red;
-$warning: $warning-yellow;
+$warning: $warning-orange;
 $info: $info-blue;
 
-$body-bg: $light-gray-bg;
-$body-color: $text-primary;
+$body-bg: #ffffff;
+$body-color: $neutral-900;
 
-// Typography
-$font-family-base: 'proxima-nova', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
-$font-size-base: 0.8125rem; // 13px
-$line-height-base: 1.5;
+// Typography - Open Sans
+$font-family-base: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+$font-size-base: 0.9375rem; // 15px
+$line-height-base: 1.6;
+$headings-font-weight: 600;
+
+// Spacing
+$spacer: 1rem;
+$grid-gutter-width: 20px;
 
 // Cards & Components
-$card-border-radius: 0.5rem; // 8px
-$card-box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+$card-border-radius: 4px;
+$card-border-color: $neutral-200;
+$card-box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+$card-cap-bg: $neutral-50;
 
 // Buttons
-$btn-border-radius: 0.25rem; // 4px
+$btn-border-radius: 4px;
+$btn-padding-y: 0.5rem;
+$btn-padding-x: 1rem;
+$btn-font-weight: 600;
+
+// Forms
+$input-height: 50px;
+$input-border-color: $neutral-200;
+$input-border-radius: 4px;
+$input-focus-border-color: $primary-gold;
+$input-font-size: 0.9375rem;
 
 @import 'bootstrap/scss/bootstrap';
 @import 'bootstrap-icons/font/bootstrap-icons';
 
-// Custom Golf Genius styles
+// ===========================================
+// Professional Golf Course Management Styles
+// ===========================================
+
+// Google Fonts - Open Sans
+@import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700&display=swap');
+
+// Global Styles
 body {
   font-family: $font-family-base;
   font-size: $font-size-base;
-  color: $text-primary;
+  line-height: $line-height-base;
+  color: $neutral-900;
+  background-color: $neutral-50;
 }
 
-// Custom button styles
-.btn-primary {
-  background-color: $golf-genius-orange;
-  border-color: $golf-genius-orange;
+// Typography
+h1, h2, h3, h4, h5, h6 {
+  font-weight: $headings-font-weight;
+  color: $neutral-900;
+}
 
-  &:hover {
-    background-color: darken($golf-genius-orange, 10%);
-    border-color: darken($golf-genius-orange, 10%);
+.h2 {
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+
+// Navigation
+.navbar {
+  background-color: $primary-gold !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  padding: 0.75rem 1rem;
+
+  .navbar-brand {
+    font-weight: 700;
+    font-size: 1.25rem;
+  }
+
+  .nav-link {
+    font-weight: 600;
+    transition: opacity 0.2s;
+
+    &:hover {
+      opacity: 0.85;
+    }
   }
 }
 
-.btn-secondary {
-  background-color: $dark-teal;
-  border-color: $dark-teal;
-
-  &:hover {
-    background-color: darken($dark-teal, 10%);
-    border-color: darken($dark-teal, 10%);
-  }
-}
-
-// Card styles
+// Cards
 .card {
+  border: 1px solid $card-border-color;
+  border-radius: $card-border-radius;
   box-shadow: $card-box-shadow;
-  border: 1px solid #DEE2E6;
+  margin-bottom: 1.5rem;
+
+  .card-header {
+    background-color: $card-cap-bg;
+    border-bottom: 1px solid $card-border-color;
+    font-weight: 600;
+    padding: 1rem 1.25rem;
+  }
+
+  .card-body {
+    padding: 1.5rem 1.25rem;
+  }
+
+  // Status cards for dashboards
+  &.border-success, &.border-warning, &.border-secondary, &.border-info, &.border-danger {
+    border-width: 2px;
+    border-top-width: 4px;
+  }
 }
 
-// Table styles
+// Buttons
+.btn {
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0.3px;
+  transition: all 0.2s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+  }
+}
+
+.btn-primary {
+  background-color: $primary-gold;
+  border-color: $primary-gold;
+
+  &:hover, &:focus, &:active {
+    background-color: $primary-gold-hover;
+    border-color: $primary-gold-hover;
+  }
+}
+
+// Forms
+.form-control, .form-select {
+  height: $input-height;
+  border: 1px solid $input-border-color;
+  border-radius: $input-border-radius;
+  font-size: $input-font-size;
+  padding: 0.75rem 1rem;
+
+  &:focus {
+    border-color: $input-focus-border-color;
+    box-shadow: 0 0 0 0.2rem rgba(79, 189, 96, 0.15);
+  }
+}
+
+textarea.form-control {
+  height: auto;
+  min-height: 120px;
+}
+
+.form-label {
+  font-weight: 600;
+  color: $neutral-700;
+  margin-bottom: 0.5rem;
+  font-size: 0.9375rem;
+
+  &.required::after {
+    content: " *";
+    color: $error-red;
+  }
+}
+
+// Tables
 .table {
-  font-size: $font-size-base;
+  font-size: 0.9375rem;
+  background-color: #ffffff;
 
   thead {
-    background-color: $light-gray-bg;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+    background-color: $neutral-100;
+    border-bottom: 2px solid $neutral-300;
+
+    th {
+      font-weight: 700;
+      color: $neutral-800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-size: 0.8125rem;
+      padding: 1rem 0.75rem;
+      border-bottom: none;
+    }
   }
 
-  tbody tr:hover {
-    background-color: $light-gray-bg;
+  tbody {
+    tr {
+      transition: background-color 0.15s ease;
+      border-bottom: 1px solid $neutral-200;
+
+      &:hover {
+        background-color: $neutral-50;
+      }
+
+      td {
+        padding: 1rem 0.75rem;
+        vertical-align: middle;
+      }
+    }
   }
 }
 
-// Stat cards
-.stat-card {
-  background-color: #D6EAF8;
-  border-radius: 0.5rem;
-  padding: 1rem;
-  text-align: center;
+// Badges
+.badge {
+  font-weight: 600;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.8125rem;
+  letter-spacing: 0.3px;
+}
 
-  .stat-number {
-    font-size: 1.75rem;
-    font-weight: 700;
-    color: $dark-teal;
+// Alerts
+.alert {
+  border-radius: $card-border-radius;
+  border-left-width: 4px;
+  font-weight: 500;
+}
+
+// Dashboard Stats Cards
+.display-6 {
+  font-size: 2.5rem;
+  font-weight: 700;
+}
+
+// Utility Classes
+.text-muted {
+  color: $neutral-600 !important;
+}
+
+// Container Spacing
+.container-fluid {
+  max-width: 1400px;
+}
+
+.py-4 {
+  padding-top: 2rem !important;
+  padding-bottom: 2rem !important;
+}
+
+// List Groups
+.list-group-item {
+  border-color: $neutral-200;
+
+  &:hover {
+    background-color: $neutral-50;
+  }
+}
+
+// ===========================================
+// Sidebar Navigation
+// ===========================================
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  width: 260px;
+  background: linear-gradient(180deg, #2d3748 0%, #1a202c 100%);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  z-index: 1000;
+  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease;
+
+  @media (max-width: 768px) {
+    transform: translateX(-100%);
+
+    &.show {
+      transform: translateX(0);
+    }
   }
 
-  .stat-label {
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: $text-primary;
+  .sidebar-header {
+    padding: 1.5rem 1.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+
+    .sidebar-brand {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+
+      i {
+        font-size: 1.75rem;
+        color: $primary-gold;
+      }
+    }
+  }
+
+  .sidebar-nav {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem 0;
+
+    .nav {
+      gap: 0.25rem;
+      padding: 0 0.75rem;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 0.875rem;
+      padding: 0.875rem 1rem;
+      color: rgba(255, 255, 255, 0.8);
+      border-radius: 8px;
+      font-weight: 500;
+      font-size: 0.9375rem;
+      transition: all 0.2s ease;
+      text-decoration: none;
+
+      i {
+        font-size: 1.25rem;
+        width: 24px;
+        text-align: center;
+      }
+
+      &:hover {
+        background-color: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+      }
+
+      &.active {
+        background-color: rgba(79, 189, 96, 0.15);
+        color: $primary-gold;
+        font-weight: 600;
+
+        i {
+          color: $primary-gold;
+        }
+      }
+    }
+  }
+
+  .sidebar-footer {
+    padding: 1.25rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 0.875rem;
+      margin-bottom: 0.75rem;
+
+      .user-avatar {
+        i {
+          font-size: 2.5rem;
+          color: rgba(255, 255, 255, 0.9);
+        }
+      }
+
+      .user-details {
+        flex: 1;
+        min-width: 0;
+
+        .user-name {
+          font-weight: 600;
+          font-size: 0.9375rem;
+          color: #ffffff;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .user-role {
+          font-size: 0.8125rem;
+          color: rgba(255, 255, 255, 0.6);
+        }
+      }
+    }
+
+    .btn-outline-light {
+      border-color: rgba(255, 255, 255, 0.3);
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 0.875rem;
+      padding: 0.5rem 0.75rem;
+
+      &:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.5);
+        color: #ffffff;
+      }
+
+      i {
+        font-size: 1rem;
+      }
+    }
+  }
+}
+
+// Main Content Area
+.main-content {
+  margin-left: 260px;
+  min-height: 100vh;
+  background-color: $neutral-50;
+  transition: margin-left 0.3s ease;
+
+  @media (max-width: 768px) {
+    margin-left: 0;
+  }
+
+  .topbar {
+    background-color: #ffffff;
+    border-bottom: 1px solid $neutral-200;
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+
+    .sidebar-toggle {
+      display: none;
+      color: $neutral-700;
+      font-size: 1.5rem;
+      padding: 0.25rem 0.5rem;
+
+      @media (max-width: 768px) {
+        display: block;
+      }
+
+      &:hover {
+        color: $neutral-900;
+      }
+    }
+
+    .topbar-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: $neutral-900;
+    }
+  }
+
+  .content-wrapper {
+    padding: 0;
+  }
+}
+
+// Overlay for mobile sidebar
+@media (max-width: 768px) {
+  .sidebar.show::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: -1;
   }
 }
