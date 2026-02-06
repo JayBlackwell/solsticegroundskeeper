@@ -1,10 +1,27 @@
 <div class="container-fluid py-4">
-  <div class="row mb-4">
-    <div class="col">
-      <h1 class="display-6">Workboard</h1>
-      <p class="text-muted">Manage daily maintenance jobs</p>
+  <!-- Date Navigation Header -->
+  <div class="row mb-4 align-items-center">
+    <div class="col-auto">
+      <h1 class="display-6 mb-0">Workboard</h1>
+    </div>
+    <div class="col d-flex justify-content-center align-items-center">
+      <%= link_to workboard_jobs_path(date: @selected_date - 1.day), class: "btn btn-outline-secondary btn-sm me-2" do %>
+        <i class="bi bi-chevron-left"></i>
+      <% end %>
+      <div class="d-flex align-items-center">
+        <h4 class="mb-0 mx-3">
+          <%= @selected_date.strftime("%A, %m/%d/%Y") %>
+        </h4>
+        <%= form_with url: workboard_jobs_path, method: :get, local: true, class: "d-inline-block" do |f| %>
+          <%= f.date_field :date, value: @selected_date, class: "form-control form-control-sm d-inline-block", style: "width: auto;", onchange: "this.form.submit()" %>
+        <% end %>
+      </div>
+      <%= link_to workboard_jobs_path(date: @selected_date + 1.day), class: "btn btn-outline-secondary btn-sm ms-2" do %>
+        <i class="bi bi-chevron-right"></i>
+      <% end %>
     </div>
     <div class="col-auto">
+      <span class="badge bg-info me-2">Workday Hours: <%= number_with_precision(@workday_hours, precision: 1) %></span>
       <%= link_to "New Job", new_workboard_job_path, class: "btn btn-primary" %>
     </div>
   </div>
@@ -45,65 +62,129 @@
     </div>
   </div>
 
-  <%# Jobs Table %>
-  <div class="card">
-    <div class="card-body">
-      <div class="table-responsive">
-        <table class="table table-hover">
-          <thead>
-            <tr>
-              <th>Task</th>
-              <th>Assigned To</th>
-              <th>Status</th>
-              <th>Priority</th>
-              <th>Scheduled</th>
-              <th>Location</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <% @jobs.each do |job| %>
-              <tr>
-                <td>
-                  <%= link_to job.task&.name || "Unnamed Task", workboard_job_path(job), class: "text-decoration-none" %>
-                </td>
-                <td>
-                  <% if job.assigned_to %>
-                    <span class="badge bg-secondary"><%= job.assigned_to.full_name %></span>
-                  <% else %>
-                    <span class="text-muted">Unassigned</span>
-                  <% end %>
-                </td>
-                <td>
-                  <%= render partial: "status_badge", locals: { status: job.status } %>
-                </td>
-                <td>
-                  <%= render partial: "priority_badge", locals: { priority: job.priority } %>
-                </td>
-                <td>
-                  <%= job.scheduled_date&.strftime("%b %d, %Y") || "-" %>
-                </td>
-                <td>
-                  <%= job.location || "-" %>
-                </td>
-                <td>
-                  <div class="btn-group btn-group-sm">
-                    <%= link_to "View", workboard_job_path(job), class: "btn btn-outline-primary" %>
-                    <%= link_to "Edit", edit_workboard_job_path(job), class: "btn btn-outline-secondary" %>
-                  </div>
-                </td>
-              </tr>
-            <% end %>
-          </tbody>
-        </table>
-      </div>
+  <%# Priority-Grouped Jobs %>
+  <div data-controller="batch-sortable"
+       data-batch-sortable-url-value="<%= reorder_batches_workboard_jobs_path %>"
+       data-batch-sortable-date-value="<%= @selected_date %>">
+    <% @priorities.each_with_index do |priority, index| %>
+      <% jobs_for_priority = @jobs_by_priority[priority] %>
+      <% batch_number = @priorities.length - index %>
+      <% priority_label = "Task Batch #{batch_number}" %>
 
-      <% if @jobs.empty? %>
-        <div class="text-center py-5">
-          <p class="text-muted">No jobs found</p>
-          <%= link_to "Create your first job", new_workboard_job_path, class: "btn btn-primary" %>
+      <div class="card mb-3" data-batch-priority="<%= priority %>">
+        <div class="card-header bg-secondary text-white d-flex justify-content-between align-items-center position-relative" style="padding-left: 45px;">
+          <!-- Batch drag handle -->
+          <div class="batch-drag-handle position-absolute start-0 top-50 translate-middle-y text-white" style="cursor: grab; padding-left: 12px; font-size: 1.2rem;">
+            <i class="bi bi-grip-vertical"></i>
+          </div>
+
+          <h5 class="mb-0"><%= priority_label %></h5>
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-light text-dark"><%= jobs_for_priority.count %> job(s)</span>
+            <%= link_to new_workboard_job_path(job: { job_date: @selected_date, priority: priority }), class: "btn btn-sm btn-light" do %>
+              <i class="bi bi-plus-circle"></i> Add Job
+            <% end %>
+            <%= button_to delete_batch_workboard_jobs_path(date: @selected_date, priority: priority, max_priority: @max_priority),
+                          method: :delete,
+                          form: { data: { turbo_confirm: jobs_for_priority.any? ? "This batch has #{jobs_for_priority.count} job(s). Please delete or move them first." : "Are you sure you want to remove this task batch?" } },
+                          class: "btn btn-sm btn-outline-light" do %>
+              <i class="bi bi-trash"></i>
+            <% end %>
+          </div>
         </div>
-      <% end %>
+      <div class="card-body p-2"
+           data-controller="sortable"
+           data-sortable-url-value="<%= reorder_workboard_jobs_path %>"
+           data-sortable-priority-value="<%= priority %>">
+        <% if jobs_for_priority.any? %>
+          <% jobs_for_priority.each_with_index do |job, job_index| %>
+              <div class="job-item border-bottom p-3 position-relative" data-job-id="<%= job.id %>" data-priority="<%= priority %>">
+                <!-- Drag handle -->
+                <div class="drag-handle position-absolute start-0 top-50 translate-middle-y text-muted" style="cursor: grab; padding-left: 8px;">
+                  <i class="bi bi-grip-vertical"></i>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-start" style="margin-left: 30px;">
+                  <div class="flex-grow-1">
+                    <!-- Job number and task name -->
+                    <div class="d-flex align-items-center mb-2">
+                      <span class="badge bg-light text-dark me-2"><%= job_index + 1 %></span>
+                      <h6 class="mb-0">
+                        <%= link_to job.task&.name || "Unnamed Task", workboard_job_path(job), class: "text-decoration-none text-dark fw-bold" %>
+                      </h6>
+                      <%= render partial: "status_badge", locals: { status: job.status } , class: "ms-2" %>
+                    </div>
+
+                    <!-- Employees assigned -->
+                    <% if job.assigned_to %>
+                      <div class="employee-assignment d-flex align-items-center my-2">
+                        <div class="employee-color-bar bg-primary me-2" style="width: 4px; height: 24px;"></div>
+                        <span class="text-dark"><%= job.assigned_to.full_name %></span>
+                        <span class="text-muted ms-2">8.0 hrs</span>
+                      </div>
+                    <% else %>
+                      <div class="text-muted my-2">
+                        <i class="bi bi-person-dash"></i> Unassigned
+                      </div>
+                    <% end %>
+
+                    <!-- Special instructions if present -->
+                    <% if job.special_instructions.present? %>
+                      <div class="text-muted small mt-2">
+                        <i class="bi bi-info-circle"></i> <%= truncate(job.special_instructions, length: 80) %>
+                      </div>
+                    <% end %>
+                  </div>
+
+                  <!-- Actions -->
+                  <div class="d-flex gap-2">
+                    <%= link_to workboard_job_path(job), class: "btn btn-sm btn-outline-secondary", title: "View" do %>
+                      <i class="bi bi-eye"></i>
+                    <% end %>
+                    <%= link_to edit_workboard_job_path(job), class: "btn btn-sm btn-outline-secondary", title: "Edit" do %>
+                      <i class="bi bi-pencil"></i>
+                    <% end %>
+                    <%= link_to assign_workboard_job_path(job), class: "btn btn-sm btn-outline-primary", title: "Assign" do %>
+                      <i class="bi bi-person-plus"></i>
+                    <% end %>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+        <% else %>
+          <div class="text-center py-4 text-muted">
+            <p class="mb-0">No jobs in <%= priority_label %> for <%= @selected_date.strftime("%m/%d/%Y") %></p>
+            <%= link_to new_workboard_job_path(job: { job_date: @selected_date, priority: priority }), class: "btn btn-sm btn-outline-primary" do %>
+              <i class="bi bi-plus-circle"></i> Add First Job to This Batch
+            <% end %>
+          </div>
+        <% end %>
+      </div>
     </div>
+    <% end %>
   </div>
+
+  <% if @jobs_by_priority.values.flatten.empty? %>
+    <div class="card">
+      <div class="card-body text-center py-5">
+        <i class="bi bi-calendar-x text-muted" style="font-size: 3rem;"></i>
+        <p class="text-muted mt-3 mb-3">No jobs scheduled for <%= @selected_date.strftime("%A, %B %d, %Y") %></p>
+        <%= link_to "Create a job for this date", new_workboard_job_path(job: { job_date: @selected_date }), class: "btn btn-primary" %>
+      </div>
+    </div>
+  <% end %>
+
+  <%# Add New Task Batch Button %>
+  <% if @next_priority <= 10 %>
+    <div class="text-center mt-3">
+      <%= link_to workboard_jobs_path(date: @selected_date, max_priority: @next_priority), class: "btn btn-outline-primary" do %>
+        <i class="bi bi-plus-circle"></i> Add New Task Batch
+      <% end %>
+      <small class="text-muted d-block mt-2">Create Task Batch <%= @priorities.length + 1 %> (Priority <%= @next_priority %>)</small>
+    </div>
+  <% else %>
+    <div class="text-center mt-3">
+      <small class="text-muted">Maximum of 10 task batches reached</small>
+    </div>
+  <% end %>
 </div>

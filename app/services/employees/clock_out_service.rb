@@ -16,7 +16,7 @@ module Employees
       end
 
       # Find active time entry
-      time_entry = @employee.time_entries.where(clock_out: nil).order(created_at: :desc).first
+      time_entry = @employee.time_entries.where(clock_out_at: nil).order(created_at: :desc).first
 
       unless time_entry
         return failure(
@@ -26,12 +26,12 @@ module Employees
       end
 
       # Clock out
-      time_entry.clock_out = Time.current
+      time_entry.clock_out_at = Time.current
 
-      # Calculate hours worked
-      if time_entry.clock_in
-        duration = time_entry.clock_out - time_entry.clock_in
-        time_entry.hours_worked = (duration / 1.hour).round(2)
+      # Calculate duration in minutes
+      if time_entry.clock_in_at
+        duration = time_entry.clock_out_at - time_entry.clock_in_at
+        time_entry.duration_minutes = (duration / 60).round
       end
 
       if time_entry.save && @employee.clock_out

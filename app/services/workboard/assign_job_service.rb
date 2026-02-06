@@ -12,7 +12,7 @@ module Workboard
       employee = Employee.find(@employee_id)
 
       @job.assigned_to = employee
-      @job.assigned_by = @assigned_by.employee if @assigned_by.employee
+      @job.assigned_by_id = @assigned_by.id
       @job.assigned_at = Time.current
 
       if @job.save

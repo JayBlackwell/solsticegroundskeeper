@@ -58,8 +58,8 @@
         </div>
 
         <div class="col-md-6">
-          <%= f.label :birth_date, class: "form-label" %>
-          <%= f.date_field :birth_date, class: "form-control" %>
+          <%= f.label :date_of_birth, "Birth Date", class: "form-label" %>
+          <%= f.date_field :date_of_birth, class: "form-control" %>
         </div>
 
         <div class="col-md-6">
@@ -105,19 +105,19 @@
     <div class="card-body">
       <div class="row g-3">
         <div class="col-md-6">
-          <%= f.label :hourly_rate, class: "form-label" %>
+          <%= f.label :hourly_wage, "Hourly Rate", class: "form-label" %>
           <div class="input-group">
             <span class="input-group-text">$</span>
-            <%= f.number_field :hourly_rate, class: "form-control", step: 0.01, min: 0, placeholder: "0.00" %>
+            <%= f.number_field :hourly_wage, class: "form-control", step: 0.01, min: 0, placeholder: "0.00" %>
             <span class="input-group-text">/hr</span>
           </div>
         </div>
 
         <div class="col-md-6">
-          <%= f.label :salary, "Annual Salary", class: "form-label" %>
+          <%= f.label :salary_annual, "Annual Salary", class: "form-label" %>
           <div class="input-group">
             <span class="input-group-text">$</span>
-            <%= f.number_field :salary, class: "form-control", step: 0.01, min: 0, placeholder: "0.00" %>
+            <%= f.number_field :salary_annual, class: "form-control", step: 0.01, min: 0, placeholder: "0.00" %>
           </div>
         </div>
       </div>
@@ -151,56 +151,6 @@
             <%= f.check_box :show_on_display_board, class: "form-check-input" %>
             <%= f.label :show_on_display_board, "Show on Display Board", class: "form-check-label" %>
           </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Address -->
-  <div class="card mb-3">
-    <div class="card-header">
-      <h5 class="mb-0">Address</h5>
-    </div>
-    <div class="card-body">
-      <div class="row g-3">
-        <div class="col-md-12">
-          <%= f.label :address, "Street Address", class: "form-label" %>
-          <%= f.text_field :address, class: "form-control", placeholder: "123 Main St" %>
-        </div>
-
-        <div class="col-md-5">
-          <%= f.label :city, class: "form-label" %>
-          <%= f.text_field :city, class: "form-control" %>
-        </div>
-
-        <div class="col-md-4">
-          <%= f.label :state, class: "form-label" %>
-          <%= f.text_field :state, class: "form-control", maxlength: 2, placeholder: "CA" %>
-        </div>
-
-        <div class="col-md-3">
-          <%= f.label :zip_code, class: "form-label" %>
-          <%= f.text_field :zip_code, class: "form-control", placeholder: "12345" %>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Emergency Contact -->
-  <div class="card mb-3">
-    <div class="card-header">
-      <h5 class="mb-0">Emergency Contact</h5>
-    </div>
-    <div class="card-body">
-      <div class="row g-3">
-        <div class="col-md-6">
-          <%= f.label :emergency_contact_name, class: "form-label" %>
-          <%= f.text_field :emergency_contact_name, class: "form-control" %>
-        </div>
-
-        <div class="col-md-6">
-          <%= f.label :emergency_contact_phone, class: "form-label" %>
-          <%= f.text_field :emergency_contact_phone, class: "form-control", placeholder: "(555) 555-5555" %>
         </div>
       </div>
     </div>

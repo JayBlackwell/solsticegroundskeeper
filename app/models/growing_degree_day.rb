@@ -3,7 +3,7 @@ class GrowingDegreeDay < ApplicationRecord
   belongs_to :weather_data, class_name: "WeatherDatum", foreign_key: :weather_data_id, optional: true
 
   # Validations
-  validates :gdd_date, presence: true, uniqueness: true
+  validates :gdd_date, presence: true, uniqueness: { scope: :base_temperature_f }
   validates :base_temperature_f, presence: true, numericality: { greater_than_or_equal_to: 0 }
   validates :daily_gdd, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
   validates :cumulative_gdd, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true

@@ -19,7 +19,7 @@ class SafetyCardsController < ApplicationController
   end
 
   def show
-    @safety_card_items = @safety_card.safety_card_items.order(:sort_order, :id)
+    @safety_card_items = @safety_card.safety_card_items.order(:sequence_order, :id)
     @signatures = @safety_card.safety_card_signatures.includes(:employee).order(created_at: :desc)
   end
 
@@ -37,7 +37,7 @@ class SafetyCardsController < ApplicationController
     if result.success?
       redirect_to safety_card_path(result.data[:safety_card]), notice: "Safety card created successfully."
     else
-      @safety_card = result.data[:safety_card]
+      @safety_card = result.data&.dig(:safety_card) || SafetyCard.new(safety_card_params)
       flash.now[:alert] = result.error
       render :new, status: :unprocessable_entity
     end
@@ -59,6 +59,7 @@ class SafetyCardsController < ApplicationController
     if result.success?
       redirect_to safety_card_path(@safety_card), notice: "Safety card updated successfully."
     else
+      @safety_card = result.data&.dig(:safety_card) || @safety_card
       flash.now[:alert] = result.error
       render :edit, status: :unprocessable_entity
     end
@@ -111,8 +112,7 @@ class SafetyCardsController < ApplicationController
       :card_date,
       :description,
       :status,
-      :notes,
-      safety_card_items_attributes: [ :id, :description, :is_checked, :sort_order, :_destroy ]
+      safety_card_items_attributes: [ :id, :item_text, :is_checked, :sequence_order, :_destroy ]
     )
   end
 end

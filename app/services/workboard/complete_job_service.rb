@@ -18,19 +18,18 @@ module Workboard
 
       # Find active time entry and clock out
       active_time_entry = @employee.time_entries
-                                   .where(job: @job, clock_out: nil)
+                                   .where(job: @job, clock_out_at: nil)
                                    .order(created_at: :desc)
                                    .first
 
       if active_time_entry
-        active_time_entry.clock_out = Time.current
+        active_time_entry.clock_out_at = Time.current
         active_time_entry.save
       end
 
       # Update job status
       @job.status = :completed
       @job.completed_at = Time.current
-      @job.completion_notes = @completion_notes if @completion_notes.present?
 
       if @job.save
         # Clear employee's current job

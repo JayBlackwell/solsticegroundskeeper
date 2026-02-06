@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_02_05_155415) do
+ActiveRecord::Schema[7.1].define(version: 2026_02_06_113803) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
   enable_extension "plpgsql"
@@ -297,7 +297,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_02_05_155415) do
     t.uuid "weather_data_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["gdd_date"], name: "index_growing_degree_days_on_gdd_date", unique: true
+    t.index ["gdd_date", "base_temperature_f"], name: "index_gdd_on_date_and_base_temp", unique: true
   end
 
   create_table "inventory_items", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -358,7 +358,11 @@ ActiveRecord::Schema[7.1].define(version: 2026_02_05_155415) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "deleted_at"
+    t.date "end_date"
+    t.index ["deleted_at"], name: "index_jobs_on_deleted_at"
+    t.index ["employee_id", "job_date"], name: "index_jobs_on_employee_and_date"
     t.index ["employee_id"], name: "index_jobs_on_employee_id"
+    t.index ["job_date", "status", "priority"], name: "index_jobs_on_date_status_priority"
     t.index ["job_date"], name: "index_jobs_on_job_date"
     t.index ["status"], name: "index_jobs_on_status"
     t.index ["task_id"], name: "index_jobs_on_task_id"

@@ -4,5 +4,11 @@
 
 import { application } from "./application"
 
+import BatchSortableController from "./batch_sortable_controller"
+application.register("batch-sortable", BatchSortableController)
+
 import HelloController from "./hello_controller"
 application.register("hello", HelloController)
+
+import SortableController from "./sortable_controller"
+application.register("sortable", SortableController)

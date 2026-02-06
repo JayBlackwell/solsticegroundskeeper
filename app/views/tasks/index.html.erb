@@ -1,0 +1,166 @@
+<% content_for :page_title, "Tasks" %>
+
+<div class="container-fluid py-4">
+  <div class="row mb-4 align-items-center">
+    <div class="col-auto">
+      <h1 class="display-6 mb-0">Tasks Library</h1>
+    </div>
+    <div class="col">
+      <!-- Filters -->
+      <%= form_with url: tasks_path, method: :get, local: true, class: "d-inline-flex gap-2 align-items-center" do |f| %>
+        <%= f.select :task_group_id,
+            options_for_select([["All Groups", ""]] + @task_groups.map { |g| [g.name, g.id] }, params[:task_group_id]),
+            {},
+            { class: "form-select form-select-sm", style: "width: auto;", onchange: "this.form.submit()" } %>
+
+        <div class="form-check form-check-inline">
+          <%= f.check_box :active_only, { onchange: "this.form.submit()", class: "form-check-input" }, "true", nil %>
+          <%= f.label :active_only, "Active Only", class: "form-check-label" %>
+        </div>
+
+        <div class="form-check form-check-inline">
+          <%= f.check_box :favorites_only, { onchange: "this.form.submit()", class: "form-check-input" }, "true", nil %>
+          <%= f.label :favorites_only, "Favorites", class: "form-check-label" %>
+        </div>
+
+        <div class="form-check form-check-inline">
+          <%= f.check_box :in_season_only, { onchange: "this.form.submit()", class: "form-check-input" }, "true", nil %>
+          <%= f.label :in_season_only, "In Season", class: "form-check-label" %>
+        </div>
+      <% end %>
+    </div>
+    <div class="col-auto">
+      <%= link_to "New Task", new_task_path, class: "btn btn-primary" %>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="card border-primary">
+        <div class="card-body">
+          <h6 class="card-subtitle mb-2 text-primary">Total Tasks</h6>
+          <h2 class="card-title mb-0"><%= Task.count %></h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-success">
+        <div class="card-body">
+          <h6 class="card-subtitle mb-2 text-success">Active</h6>
+          <h2 class="card-title mb-0"><%= Task.active.count %></h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-warning">
+        <div class="card-body">
+          <h6 class="card-subtitle mb-2 text-warning">Favorites</h6>
+          <h2 class="card-title mb-0"><%= Task.favorites.count %></h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-info">
+        <div class="card-body">
+          <h6 class="card-subtitle mb-2 text-info">Seasonal</h6>
+          <h2 class="card-title mb-0"><%= Task.seasonal.count %></h2>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tasks Table -->
+  <div class="card">
+    <div class="card-body">
+      <% if @tasks.any? %>
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead>
+              <tr>
+                <th style="width: 40px;"></th>
+                <th>Task Name</th>
+                <th>Group</th>
+                <th>Subgroup</th>
+                <th>Est. Hours</th>
+                <th>Status</th>
+                <th>Properties</th>
+                <th style="width: 200px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @tasks.each do |task| %>
+                <tr class="<%= 'table-secondary' unless task.is_active %>">
+                  <td>
+                    <%= link_to toggle_favorite_task_path(task), method: :patch, class: "btn btn-sm btn-link p-0", title: task.is_favorite ? "Remove from favorites" : "Add to favorites" do %>
+                      <i class="bi bi-star<%= '-fill text-warning' if task.is_favorite %>"></i>
+                    <% end %>
+                  </td>
+                  <td>
+                    <div class="d-flex align-items-center">
+                      <% if task.color.present? %>
+                        <div class="me-2" style="width: 4px; height: 24px; background-color: <%= task.color %>; border-radius: 2px;"></div>
+                      <% end %>
+                      <div>
+                        <strong><%= link_to task.name, task_path(task), class: "text-decoration-none text-dark" %></strong>
+                        <% if task.short_name.present? %>
+                          <small class="text-muted d-block"><%= task.short_name %></small>
+                        <% end %>
+                      </div>
+                    </div>
+                  </td>
+                  <td><%= task.task_group&.name || "-" %></td>
+                  <td><%= task.subgroup || "-" %></td>
+                  <td>
+                    <% if task.estimated_hours %>
+                      <%= number_with_precision(task.estimated_hours, precision: 1) %> hrs
+                    <% else %>
+                      -
+                    <% end %>
+                  </td>
+                  <td>
+                    <% if task.is_active %>
+                      <span class="badge bg-success">Active</span>
+                    <% else %>
+                      <span class="badge bg-secondary">Inactive</span>
+                    <% end %>
+                  </td>
+                  <td>
+                    <% if task.is_recurring %>
+                      <span class="badge bg-info me-1" title="<%= task.recurrence_pattern %>"><i class="bi bi-arrow-repeat"></i> Recurring</span>
+                    <% end %>
+                    <% if task.is_seasonal %>
+                      <span class="badge bg-warning me-1"><i class="bi bi-calendar3"></i> Seasonal</span>
+                    <% end %>
+                  </td>
+                  <td>
+                    <div class="d-flex gap-1">
+                      <%= link_to task_path(task), class: "btn btn-sm btn-outline-secondary", title: "View" do %>
+                        <i class="bi bi-eye"></i>
+                      <% end %>
+                      <%= link_to edit_task_path(task), class: "btn btn-sm btn-outline-secondary", title: "Edit" do %>
+                        <i class="bi bi-pencil"></i>
+                      <% end %>
+                      <%= link_to toggle_active_task_path(task), method: :patch, class: "btn btn-sm btn-outline-#{task.is_active ? 'warning' : 'success'}", title: task.is_active ? "Deactivate" : "Activate" do %>
+                        <i class="bi bi-power"></i>
+                      <% end %>
+                      <%= link_to task_path(task), method: :delete, data: { confirm: "Are you sure you want to delete this task?" }, class: "btn btn-sm btn-outline-danger", title: "Delete" do %>
+                        <i class="bi bi-trash"></i>
+                      <% end %>
+                    </div>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% else %>
+        <div class="text-center py-5">
+          <i class="bi bi-clipboard-x text-muted" style="font-size: 3rem;"></i>
+          <p class="text-muted mt-3">No tasks found. Create your first task to get started!</p>
+          <%= link_to "Create Task", new_task_path, class: "btn btn-primary" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

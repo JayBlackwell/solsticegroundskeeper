@@ -92,8 +92,13 @@ module Archivable
 
     # Auto-archive old records based on a date field
     def auto_archive_old_records(date_field:, older_than:, archived_by: nil)
+      # Validate that date_field is an actual column to prevent SQL injection
+      unless column_names.include?(date_field.to_s)
+        raise ArgumentError, "Invalid date_field: #{date_field}"
+      end
+
       unarchived
-        .where("#{date_field} < ?", older_than)
+        .where(arel_table[date_field].lt(older_than))
         .find_each do |record|
           record.archive(archived_by: archived_by)
         end

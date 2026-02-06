@@ -38,8 +38,7 @@ module Employees
       time_entry = TimeEntry.new(
         employee: @employee,
         job: job,
-        clock_in: Time.current,
-        entry_type: :regular
+        clock_in_at: Time.current
       )
 
       # Clock in employee

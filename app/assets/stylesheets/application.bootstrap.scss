@@ -63,6 +63,80 @@ $input-font-size: 0.9375rem;
 @import 'bootstrap/scss/bootstrap';
 @import 'bootstrap-icons/font/bootstrap-icons';
 
+/* Sortable drag-and-drop styles */
+.sortable-ghost {
+  opacity: 0.4;
+  background-color: #f8f9fa;
+}
+
+.sortable-drag {
+  opacity: 1;
+  cursor: grabbing !important;
+}
+
+.drag-handle {
+  cursor: grab;
+}
+
+.drag-handle:active {
+  cursor: grabbing;
+}
+
+.job-item {
+  transition: background-color 0.2s ease;
+}
+
+.job-item:hover {
+  background-color: #f8f9fa;
+}
+
+/* Batch-level sortable styles */
+.batch-sortable-ghost {
+  opacity: 0.5;
+  border: 2px dashed #6c757d !important;
+  background-color: #f8f9fa !important;
+}
+
+.batch-sortable-drag {
+  opacity: 1;
+  cursor: grabbing !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.batch-drag-handle {
+  cursor: grab;
+  transition: color 0.2s ease;
+}
+
+.batch-drag-handle:hover {
+  color: #f8f9fa !important;
+}
+
+.batch-drag-handle:active {
+  cursor: grabbing;
+}
+
+/* Employee color bars - use different colors */
+.employee-color-bar {
+  border-radius: 2px;
+}
+
+.employee-color-bar:nth-child(1) {
+  background-color: #0d6efd !important;
+}
+
+.employee-color-bar:nth-child(2) {
+  background-color: #198754 !important;
+}
+
+.employee-color-bar:nth-child(3) {
+  background-color: #dc3545 !important;
+}
+
+.employee-color-bar:nth-child(4) {
+  background-color: #ffc107 !important;
+}
+
 // ===========================================
 // Professional Golf Course Management Styles
 // ===========================================

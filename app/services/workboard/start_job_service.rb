@@ -17,14 +17,12 @@ module Workboard
 
       # Update job status
       @job.status = :in_progress
-      @job.started_at = Time.current if @job.started_at.nil?
 
       # Create time entry for clock-in
       time_entry = TimeEntry.new(
         employee: @employee,
         job: @job,
-        clock_in: Time.current,
-        entry_type: :regular
+        clock_in_at: Time.current
       )
 
       if @job.save && time_entry.save

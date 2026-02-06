@@ -11,14 +11,14 @@ module Safety
 
     def call
       validate_inputs
-      return failure(error: @error) if @error
+      return failure(error: @error, data: { safety_card: @safety_card }) if @error
 
       update_safety_card
       success(data: { safety_card: @safety_card })
     rescue ActiveRecord::RecordInvalid => e
-      failure(error: e.message)
+      failure(error: e.message, data: { safety_card: @safety_card })
     rescue StandardError => e
-      failure(error: "Failed to update safety card: #{e.message}")
+      failure(error: "Failed to update safety card: #{e.message}", data: { safety_card: @safety_card })
     end
 
     private
@@ -55,7 +55,7 @@ module Safety
 
       # Remove blank items
       @safety_card.safety_card_items.each do |item|
-        item.mark_for_destruction if item.description.blank? && !item.marked_for_destruction?
+        item.mark_for_destruction if item.item_text.blank? && !item.marked_for_destruction?
       end
 
       @safety_card.save!

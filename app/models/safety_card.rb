@@ -5,6 +5,9 @@ class SafetyCard < ApplicationRecord
   has_many :safety_card_signatures, dependent: :destroy
   has_many :employees, through: :safety_card_signatures
 
+  # Nested attributes
+  accepts_nested_attributes_for :safety_card_items, allow_destroy: true
+
   # Validations
   validates :title, presence: true, length: { maximum: 200 }
   validates :card_date, presence: true
@@ -61,6 +64,22 @@ class SafetyCard < ApplicationRecord
 
   def signature_count
     safety_card_signatures.count
+  end
+
+  def signed_by?(employee)
+    safety_card_signatures.exists?(employee: employee)
+  end
+
+  def draft?
+    status == "draft"
+  end
+
+  def active?
+    status == "active"
+  end
+
+  def completed?
+    status == "completed"
   end
 
   private

@@ -1,4 +1,18 @@
 <%= form_with(model: @safety_card, local: true) do |f| %>
+  <% if @safety_card.errors.any? %>
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+      <h5 class="alert-heading">
+        <%= pluralize(@safety_card.errors.count, "error") %> prohibited this safety card from being saved:
+      </h5>
+      <ul class="mb-0">
+        <% @safety_card.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  <% end %>
+
   <div class="card">
     <div class="card-body">
       <!-- Title -->
@@ -29,8 +43,8 @@
                 <div class="input-group-text">
                   <%= item_form.check_box :is_checked, class: "form-check-input mt-0" %>
                 </div>
-                <%= item_form.text_field :description, class: "form-control", placeholder: "Safety item description" %>
-                <%= item_form.hidden_field :sort_order %>
+                <%= item_form.text_field :item_text, class: "form-control", placeholder: "Safety item description" %>
+                <%= item_form.hidden_field :sequence_order %>
                 <%= item_form.hidden_field :_destroy, class: "destroy-field" %>
                 <button type="button" class="btn btn-outline-danger remove-item">
                   <i class="bi bi-trash"></i>
@@ -42,12 +56,6 @@
         <button type="button" id="add-item" class="btn btn-sm btn-outline-primary mt-2">
           <i class="bi bi-plus-circle"></i> Add Item
         </button>
-      </div>
-
-      <!-- Notes -->
-      <div class="mb-3">
-        <%= f.label :notes, "Additional Notes", class: "form-label" %>
-        <%= f.text_area :notes, class: "form-control", rows: 4, placeholder: "Any additional notes or instructions..." %>
       </div>
     </div>
 
@@ -78,8 +86,8 @@
           <div class="input-group-text">
             <input type="checkbox" class="form-check-input mt-0" name="safety_card[safety_card_items_attributes][${itemIndex}][is_checked]" value="1">
           </div>
-          <input type="text" class="form-control" placeholder="Safety item description" name="safety_card[safety_card_items_attributes][${itemIndex}][description]">
-          <input type="hidden" name="safety_card[safety_card_items_attributes][${itemIndex}][sort_order]" value="${itemIndex}">
+          <input type="text" class="form-control" placeholder="Safety item description" name="safety_card[safety_card_items_attributes][${itemIndex}][item_text]">
+          <input type="hidden" name="safety_card[safety_card_items_attributes][${itemIndex}][sequence_order]" value="${itemIndex}">
           <input type="hidden" class="destroy-field" name="safety_card[safety_card_items_attributes][${itemIndex}][_destroy]" value="0">
           <button type="button" class="btn btn-outline-danger remove-item">
             <i class="bi bi-trash"></i>

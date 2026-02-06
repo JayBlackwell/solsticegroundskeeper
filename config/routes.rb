@@ -7,8 +7,8 @@ Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
   # Render dynamic PWA files from app/views/pwa/*
-  get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
-  get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
+  get "service-worker" => "pwa#service_worker", as: :pwa_service_worker
+  get "manifest" => "pwa#manifest", as: :pwa_manifest
 
   # Workboard - Job Management
   namespace :workboard do
@@ -18,6 +18,19 @@ Rails.application.routes.draw do
         post :start
         post :complete
       end
+      collection do
+        post :reorder
+        delete :delete_batch
+        post :reorder_batches
+      end
+    end
+  end
+
+  # Task Library Management
+  resources :tasks do
+    member do
+      patch :toggle_favorite
+      patch :toggle_active
     end
   end
 
@@ -47,11 +60,11 @@ Rails.application.routes.draw do
 
   resources :certifications
 
-  # Reporting
-  resources :reports
+  # Reporting - Specific routes must come BEFORE resources to avoid ID conflicts
   get "reports/labor", to: "reports#labor", as: :labor_reports
   get "reports/equipment_utilization", to: "reports#equipment_utilization", as: :equipment_utilization_reports
   get "reports/safety_compliance", to: "reports#safety_compliance", as: :safety_compliance_reports
+  resources :reports
 
   # Measurements - Weather & GDD
   resources :weather_data, controller: "weather_data"

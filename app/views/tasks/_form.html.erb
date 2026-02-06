@@ -1,0 +1,177 @@
+<%= form_with(model: task, local: true) do |f| %>
+  <div class="row">
+    <!-- Basic Information -->
+    <div class="col-md-6">
+      <div class="card mb-3">
+        <div class="card-header">
+          <h6 class="mb-0">Basic Information</h6>
+        </div>
+        <div class="card-body">
+          <div class="mb-3">
+            <%= f.label :name, class: "form-label required" %>
+            <%= f.text_field :name, class: "form-control", required: true, maxlength: 200, placeholder: "e.g., Mow Greens, Change Cups" %>
+          </div>
+
+          <div class="mb-3">
+            <%= f.label :short_name, "Short Name (optional)", class: "form-label" %>
+            <%= f.text_field :short_name, class: "form-control", maxlength: 50, placeholder: "Abbreviated name for displays" %>
+            <small class="text-muted">Used in compact displays when space is limited</small>
+          </div>
+
+          <div class="mb-3">
+            <%= f.label :description, class: "form-label" %>
+            <%= f.text_area :description, class: "form-control", rows: 3, placeholder: "Optional description of the task..." %>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <%= f.label :task_group_id, "Task Group", class: "form-label" %>
+              <%= f.select :task_group_id,
+                  options_for_select([["No Group", ""]] + @task_groups.map { |g| [g.name, g.id] }, f.object.task_group_id),
+                  {},
+                  { class: "form-select" } %>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <%= f.label :subgroup, class: "form-label" %>
+              <%= f.text_field :subgroup, class: "form-control", maxlength: 100, placeholder: "Optional subgroup" %>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <%= f.label :estimated_hours, class: "form-label" %>
+              <%= f.number_field :estimated_hours, class: "form-control", step: 0.25, min: 0, placeholder: "0.0" %>
+              <small class="text-muted">Estimated hours to complete</small>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <%= f.label :sort_order, class: "form-label" %>
+              <%= f.number_field :sort_order, class: "form-control", min: 0, value: f.object.sort_order || 0 %>
+              <small class="text-muted">Lower numbers appear first</small>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <%= f.label :color, "Color Tag (optional)", class: "form-label" %>
+            <%= f.color_field :color, class: "form-control form-control-color", style: "width: 100px;" %>
+            <small class="text-muted">Visual indicator color for this task</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Properties & Settings -->
+    <div class="col-md-6">
+      <div class="card mb-3">
+        <div class="card-header">
+          <h6 class="mb-0">Task Properties</h6>
+        </div>
+        <div class="card-body">
+          <div class="mb-3">
+            <div class="form-check">
+              <%= f.check_box :is_active, class: "form-check-input" %>
+              <%= f.label :is_active, "Active", class: "form-check-label" %>
+            </div>
+            <small class="text-muted d-block ms-4">Only active tasks can be assigned to jobs</small>
+          </div>
+
+          <div class="mb-3">
+            <div class="form-check">
+              <%= f.check_box :is_favorite, class: "form-check-input" %>
+              <%= f.label :is_favorite, "Favorite", class: "form-check-label" %>
+            </div>
+            <small class="text-muted d-block ms-4">Favorite tasks appear at the top of lists</small>
+          </div>
+
+          <hr>
+
+          <div class="mb-3">
+            <div class="form-check">
+              <%= f.check_box :is_recurring, class: "form-check-input", id: "task_is_recurring" %>
+              <%= f.label :is_recurring, "Recurring Task", class: "form-check-label" %>
+            </div>
+            <small class="text-muted d-block ms-4">Task repeats on a regular schedule</small>
+          </div>
+
+          <div class="mb-3 ms-4" id="recurrence_pattern_field">
+            <%= f.label :recurrence_pattern, "Recurrence Pattern", class: "form-label" %>
+            <%= f.text_field :recurrence_pattern, class: "form-control", maxlength: 50, placeholder: "e.g., Daily, Weekly, Every Monday" %>
+            <small class="text-muted">Describe when this task repeats</small>
+          </div>
+
+          <hr>
+
+          <div class="mb-3">
+            <div class="form-check">
+              <%= f.check_box :is_seasonal, class: "form-check-input", id: "task_is_seasonal" %>
+              <%= f.label :is_seasonal, "Seasonal Task", class: "form-check-label" %>
+            </div>
+            <small class="text-muted d-block ms-4">Task is only relevant during certain months</small>
+          </div>
+
+          <div class="row ms-2" id="seasonal_fields">
+            <div class="col-md-6 mb-3">
+              <%= f.label :season_start_month, "Start Month", class: "form-label" %>
+              <%= f.select :season_start_month,
+                  options_for_select([
+                    ["January", 1], ["February", 2], ["March", 3], ["April", 4],
+                    ["May", 5], ["June", 6], ["July", 7], ["August", 8],
+                    ["September", 9], ["October", 10], ["November", 11], ["December", 12]
+                  ], f.object.season_start_month),
+                  { include_blank: "Select..." },
+                  { class: "form-select" } %>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <%= f.label :season_end_month, "End Month", class: "form-label" %>
+              <%= f.select :season_end_month,
+                  options_for_select([
+                    ["January", 1], ["February", 2], ["March", 3], ["April", 4],
+                    ["May", 5], ["June", 6], ["July", 7], ["August", 8],
+                    ["September", 9], ["October", 10], ["November", 11], ["December", 12]
+                  ], f.object.season_end_month),
+                  { include_blank: "Select..." },
+                  { class: "form-select" } %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2">
+    <%= f.submit class: "btn btn-primary" %>
+    <%= link_to "Cancel", tasks_path, class: "btn btn-secondary" %>
+  </div>
+<% end %>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Toggle recurrence pattern field
+    const recurringCheckbox = document.getElementById('task_is_recurring');
+    const recurrencePatternField = document.getElementById('recurrence_pattern_field');
+
+    function toggleRecurrenceField() {
+      recurrencePatternField.style.display = recurringCheckbox.checked ? 'block' : 'none';
+    }
+
+    if (recurringCheckbox) {
+      recurringCheckbox.addEventListener('change', toggleRecurrenceField);
+      toggleRecurrenceField();
+    }
+
+    // Toggle seasonal fields
+    const seasonalCheckbox = document.getElementById('task_is_seasonal');
+    const seasonalFields = document.getElementById('seasonal_fields');
+
+    function toggleSeasonalFields() {
+      seasonalFields.style.display = seasonalCheckbox.checked ? 'flex' : 'none';
+    }
+
+    if (seasonalCheckbox) {
+      seasonalCheckbox.addEventListener('change', toggleSeasonalFields);
+      toggleSeasonalFields();
+    }
+  });
+</script>

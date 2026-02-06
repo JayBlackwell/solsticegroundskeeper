@@ -9,15 +9,17 @@ module Safety
     end
 
     def call
+      @safety_card = SafetyCard.new(@safety_card_params)
+
       validate_inputs
-      return failure(error: @error) if @error
+      return failure(error: @error, data: { safety_card: @safety_card }) if @error
 
       create_safety_card
       success(data: { safety_card: @safety_card })
     rescue ActiveRecord::RecordInvalid => e
-      failure(error: e.message)
+      failure(error: e.message, data: { safety_card: @safety_card })
     rescue StandardError => e
-      failure(error: "Failed to create safety card: #{e.message}")
+      failure(error: "Failed to create safety card: #{e.message}", data: { safety_card: @safety_card })
     end
 
     private
@@ -39,13 +41,12 @@ module Safety
     end
 
     def create_safety_card
-      @safety_card = SafetyCard.new(@safety_card_params)
       @safety_card.created_by = @created_by
       @safety_card.status ||= "draft"
 
       # Remove blank items before saving
       @safety_card.safety_card_items.each do |item|
-        item.mark_for_destruction if item.description.blank?
+        item.mark_for_destruction if item.item_text.blank?
       end
 
       @safety_card.save!

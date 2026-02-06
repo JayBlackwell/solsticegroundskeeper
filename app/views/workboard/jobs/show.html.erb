@@ -41,30 +41,25 @@
             </div>
             <div class="col-md-6">
               <p class="mb-1"><strong>Assigned By:</strong></p>
-              <p><%= @job.assigned_by&.full_name || "-" %></p>
+              <p><%= @job.assigned_by&.email || "-" %></p>
             </div>
           </div>
 
           <div class="row mb-3">
             <div class="col-md-6">
-              <p class="mb-1"><strong>Scheduled Date:</strong></p>
-              <p><%= @job.scheduled_date&.strftime("%B %d, %Y") || "-" %></p>
+              <p class="mb-1"><strong>Start Date:</strong></p>
+              <p><%= @job.job_date&.strftime("%B %d, %Y") || "-" %></p>
             </div>
             <div class="col-md-6">
-              <p class="mb-1"><strong>Due Date:</strong></p>
-              <p><%= @job.due_date&.strftime("%B %d, %Y") || "-" %></p>
+              <p class="mb-1"><strong>End Date:</strong></p>
+              <p><%= @job.end_date&.strftime("%B %d, %Y") || "-" %></p>
             </div>
           </div>
 
-          <div class="mb-3">
-            <p class="mb-1"><strong>Location:</strong></p>
-            <p><%= @job.location || "-" %></p>
-          </div>
-
-          <% if @job.description.present? %>
+          <% if @job.special_instructions.present? %>
             <div class="mb-3">
-              <p class="mb-1"><strong>Description:</strong></p>
-              <p><%= simple_format(@job.description) %></p>
+              <p class="mb-1"><strong>Special Instructions:</strong></p>
+              <p><%= simple_format(@job.special_instructions) %></p>
             </div>
           <% end %>
 
@@ -72,13 +67,6 @@
             <div class="mb-3">
               <p class="mb-1"><strong>Notes:</strong></p>
               <p><%= simple_format(@job.notes) %></p>
-            </div>
-          <% end %>
-
-          <% if @job.completion_notes.present? %>
-            <div class="mb-3">
-              <p class="mb-1"><strong>Completion Notes:</strong></p>
-              <p class="alert alert-success"><%= simple_format(@job.completion_notes) %></p>
             </div>
           <% end %>
         </div>
@@ -125,11 +113,11 @@
                   <% @time_entries.each do |entry| %>
                     <tr>
                       <td><%= entry.employee.full_name %></td>
-                      <td><%= entry.clock_in.strftime("%I:%M %p") %></td>
-                      <td><%= entry.clock_out&.strftime("%I:%M %p") || "In Progress" %></td>
+                      <td><%= entry.clock_in_at.strftime("%I:%M %p") %></td>
+                      <td><%= entry.clock_out_at&.strftime("%I:%M %p") || "In Progress" %></td>
                       <td>
-                        <% if entry.clock_out %>
-                          <%= distance_of_time_in_words(entry.clock_in, entry.clock_out) %>
+                        <% if entry.clock_out_at %>
+                          <%= distance_of_time_in_words(entry.clock_in_at, entry.clock_out_at) %>
                         <% else %>
                           <span class="badge bg-primary">Active</span>
                         <% end %>
@@ -167,7 +155,7 @@
           <% end %>
 
           <% if @job.pending? || @job.in_progress? %>
-            <%= link_to "Assign Employee", "#", class: "btn btn-outline-secondary w-100 mb-2", data: { bs_toggle: "modal", bs_target: "#assignModal" } %>
+            <%= link_to "Assign Employee", "#", class: "btn btn-outline-secondary w-100 mb-2", data: { "bs-toggle": "modal", "bs-target": "#assignModal" } %>
           <% end %>
         </div>
       </div>
@@ -187,12 +175,6 @@
               <li class="mb-3">
                 <strong>Assigned</strong><br>
                 <small class="text-muted"><%= @job.assigned_at.strftime("%b %d, %Y at %I:%M %p") %></small>
-              </li>
-            <% end %>
-            <% if @job.started_at %>
-              <li class="mb-3">
-                <strong>Started</strong><br>
-                <small class="text-muted"><%= @job.started_at.strftime("%b %d, %Y at %I:%M %p") %></small>
               </li>
             <% end %>
             <% if @job.completed_at %>

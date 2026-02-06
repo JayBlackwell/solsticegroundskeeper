@@ -5,18 +5,52 @@ module Workboard
     before_action :set_job, only: [ :show, :edit, :update, :destroy, :assign, :start, :complete ]
 
     def index
-      @pagy, @jobs = pagy(
-        Job.includes(:task, :assigned_to, :assigned_by, :equipment_items)
-           .where(deleted_at: nil)
-           .order(created_at: :desc),
-        items: 20
-      )
+      # Date filtering - default to today
+      @selected_date = params[:date]&.to_date || Date.current
+
+      # Build query for selected date
+      jobs_query = Job.includes(:task, :assigned_to, :assigned_by, :equipment_items)
+                      .where(deleted_at: nil)
+                      .where("job_date = ? OR (job_date <= ? AND end_date >= ?)",
+                             @selected_date, @selected_date, @selected_date)
+
+      # Order by priority (high to low), then by sequence_order, then by created_at
+      all_jobs = jobs_query.order(priority: :desc, sequence_order: :asc, created_at: :asc)
+
+      # Get all priority levels that have jobs for this date
+      priorities_with_jobs = all_jobs.pluck(:priority).uniq.sort.reverse
+
+      # Determine max priority to display
+      # Can be expanded by user via max_priority param, or defaults based on existing jobs
+      max_priority_param = params[:max_priority]&.to_i
+      max_priority_from_jobs = priorities_with_jobs.max.to_i
+      default_max = [ max_priority_from_jobs, 3 ].max # At least 3 priorities
+
+      @max_priority = [ max_priority_param || default_max, 10 ].min # Cap at 10
+
+      # Build complete priority list from max down to 1
+      all_priorities = (@max_priority.downto(1)).to_a
+
+      # Group jobs by priority dynamically
+      @jobs_by_priority = {}
+      all_priorities.each do |priority|
+        @jobs_by_priority[priority] = all_jobs.where(priority: priority).to_a
+      end
+
+      # Store priorities for the view
+      @priorities = all_priorities
+
+      # Get the next available priority for new task batch
+      @next_priority = [ @max_priority + 1, 10 ].min
+
+      # Calculate workday hours for selected date
+      @workday_hours = all_jobs.sum { |job| job.assigned_to ? (job.end_date && job.end_date > job.job_date ? 8.0 : 8.0) : 0 }
 
       @jobs_by_status = {
-        pending: Job.pending.count,
-        in_progress: Job.in_progress.count,
-        completed: Job.completed.count,
-        cancelled: Job.where(status: "cancelled").count
+        pending: jobs_query.pending.count,
+        in_progress: jobs_query.in_progress.count,
+        completed: jobs_query.completed.count,
+        cancelled: jobs_query.where(status: "cancelled").count
       }
     end
 
@@ -25,7 +59,7 @@ module Workboard
     end
 
     def new
-      @job = Job.new
+      @job = Job.new(params[:job]&.permit(:job_date, :priority))
       @tasks = Task.active.ordered
       @employees = Employee.active.order(:last_name, :first_name)
     end
@@ -118,6 +152,79 @@ module Workboard
       end
     end
 
+    def reorder
+      job_ids = params[:job_ids] || []
+      priority = params[:priority]&.to_i
+
+      job_ids.each_with_index do |job_id, index|
+        job = Job.find_by(id: job_id)
+        next unless job
+
+        # Only update if the job is in the correct priority group
+        if job.priority == priority
+          job.update_column(:sequence_order, index)
+        end
+      end
+
+      head :ok
+    rescue StandardError => e
+      render json: { error: e.message }, status: :unprocessable_entity
+    end
+
+    def delete_batch
+      date = params[:date]&.to_date || Date.current
+      priority = params[:priority]&.to_i
+
+      return head :bad_request unless priority
+
+      # Find all jobs in this batch for this date
+      jobs = Job.where(deleted_at: nil)
+                .where("job_date = ? OR (job_date <= ? AND end_date >= ?)", date, date, date)
+                .where(priority: priority)
+
+      if jobs.any?
+        render json: {
+          error: "Cannot delete batch with jobs. Please delete or move jobs first.",
+          job_count: jobs.count
+        }, status: :unprocessable_entity
+      else
+        # Just redirect back with updated max_priority
+        redirect_to workboard_jobs_path(date: date, max_priority: params[:max_priority]),
+                    notice: "Task batch removed."
+      end
+    rescue StandardError => e
+      render json: { error: e.message }, status: :unprocessable_entity
+    end
+
+    def reorder_batches
+      date = params[:date]&.to_date || Date.current
+      priorities = params[:priorities] || []
+
+      # priorities is an array like [4, 3, 5, 2, 1] representing new order (high to low)
+      # We need to reassign job priorities based on this new order
+
+      return head :bad_request if priorities.empty?
+
+      Job.transaction do
+        priorities.each_with_index do |old_priority, index|
+          old_priority = old_priority.to_i
+          new_priority = priorities.length - index # Reverse so highest number is first batch
+
+          # Find all jobs in this batch for this date
+          jobs = Job.where(deleted_at: nil)
+                    .where("job_date = ? OR (job_date <= ? AND end_date >= ?)", date, date, date)
+                    .where(priority: old_priority)
+
+          # Update their priority to the new value
+          jobs.update_all(priority: new_priority) if jobs.any?
+        end
+      end
+
+      head :ok
+    rescue StandardError => e
+      render json: { error: e.message }, status: :unprocessable_entity
+    end
+
     private
 
     def set_job
@@ -129,13 +236,12 @@ module Workboard
     def job_params
       params.require(:job).permit(
         :task_id,
-        :assigned_to_id,
-        :scheduled_date,
-        :due_date,
+        :employee_id,
+        :job_date,
+        :end_date,
         :priority,
-        :description,
+        :special_instructions,
         :notes,
-        :location,
         equipment_item_ids: []
       )
     end

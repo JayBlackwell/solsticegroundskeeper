@@ -19,34 +19,47 @@
 
 <div class="row">
   <div class="col-md-6 mb-3">
-    <%= f.label :scheduled_date, "Scheduled Date", class: "form-label" %>
-    <%= f.date_field :scheduled_date, class: "form-control" %>
+    <%= f.label :job_date, "Start Date", class: "form-label" %>
+    <%= f.date_field :job_date, class: "form-control", required: true, id: "job_job_date" %>
   </div>
   <div class="col-md-6 mb-3">
-    <%= f.label :due_date, "Due Date", class: "form-label" %>
-    <%= f.date_field :due_date, class: "form-control" %>
+    <%= f.label :end_date, "End Date", class: "form-label" %>
+    <%= f.date_field :end_date, class: "form-control", id: "job_end_date" %>
+    <small class="form-text text-muted">For multi-day jobs</small>
   </div>
 </div>
 
 <div class="row">
   <div class="col-md-6 mb-3">
     <%= f.label :priority, class: "form-label" %>
+    <%
+      # Build dynamic priority options
+      # Standard priorities 1-3 with labels, then additional priorities 4-10
+      max_priority = [Job.maximum(:priority).to_i, f.object&.priority.to_i, 3].max
+      max_priority = [max_priority, 10].min # Cap at priority 10
+
+      priority_options = [
+        ["High (Priority 3)", 3],
+        ["Medium (Priority 2)", 2],
+        ["Low (Priority 1)", 1]
+      ]
+
+      # Add additional priority levels if they exist
+      (4..max_priority).each do |p|
+        priority_options.unshift(["Priority #{p}", p])
+      end
+    %>
     <%= f.select :priority,
-        options_for_select([["High", "high"], ["Medium", "medium"], ["Low", "low"]], f.object.priority),
+        options_for_select(priority_options, f.object&.priority || 2),
         { prompt: "Select priority" },
         { class: "form-select", required: true } %>
   </div>
   <div class="col-md-6 mb-3">
-    <%= f.label :assigned_to_id, "Assign To", class: "form-label" %>
-    <%= f.collection_select :assigned_to_id, employees, :id, :full_name,
+    <%= f.label :employee_id, "Assign To", class: "form-label" %>
+    <%= f.collection_select :employee_id, employees, :id, :full_name,
         { prompt: "Select employee (optional)" },
         { class: "form-select" } %>
   </div>
-</div>
-
-<div class="mb-3">
-  <%= f.label :location, class: "form-label" %>
-  <%= f.text_field :location, class: "form-control", placeholder: "e.g., Green #1, Fairway #5" %>
 </div>
 
 <div class="mb-3">
@@ -61,13 +74,35 @@
 </div>
 
 <div class="mb-3">
-  <%= f.label :description, class: "form-label" %>
-  <%= f.text_area :description, class: "form-control", rows: 3,
-      placeholder: "Describe the work to be done..." %>
+  <%= f.label :special_instructions, "Special Instructions", class: "form-label" %>
+  <%= f.text_area :special_instructions, class: "form-control", rows: 3,
+      placeholder: "Any special instructions for this job..." %>
 </div>
 
 <div class="mb-4">
   <%= f.label :notes, "Internal Notes", class: "form-label" %>
   <%= f.text_area :notes, class: "form-control", rows: 3,
-      placeholder: "Add any internal notes or special instructions..." %>
+      placeholder: "Add any internal notes..." %>
 </div>
+
+<script>
+  // Auto-populate end_date with job_date value
+  document.addEventListener('DOMContentLoaded', function() {
+    const jobDateField = document.getElementById('job_job_date');
+    const endDateField = document.getElementById('job_end_date');
+
+    if (jobDateField && endDateField) {
+      // Set end_date to job_date on initial load if end_date is empty
+      if (jobDateField.value && !endDateField.value) {
+        endDateField.value = jobDateField.value;
+      }
+
+      // Update end_date when job_date changes
+      jobDateField.addEventListener('change', function() {
+        if (this.value) {
+          endDateField.value = this.value;
+        }
+      });
+    }
+  });
+</script>

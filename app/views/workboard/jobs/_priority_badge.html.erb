@@ -1,12 +1,19 @@
 <%
-  badge_class = case priority.to_s
-  when "high" then "bg-danger"
-  when "medium" then "bg-warning"
-  when "low" then "bg-secondary"
+  badge_class = case priority
+  when 3 then "bg-danger"
+  when 2 then "bg-warning"
+  when 1 then "bg-secondary"
   else "bg-secondary"
+  end
+
+  priority_text = case priority
+  when 3 then "High"
+  when 2 then "Medium"
+  when 1 then "Low"
+  else "Unknown"
   end
 %>
 
 <span class="badge <%= badge_class %>">
-  <%= priority.to_s.humanize %>
+  <%= priority_text %>
 </span>

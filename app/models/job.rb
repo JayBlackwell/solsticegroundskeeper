@@ -2,7 +2,7 @@ class Job < ApplicationRecord
   # Associations
   belongs_to :task
   belongs_to :assigned_to, class_name: "Employee", foreign_key: :employee_id, optional: true
-  belongs_to :assigned_by, class_name: "Employee", foreign_key: :assigned_by_id, optional: true
+  belongs_to :assigned_by, class_name: "User", foreign_key: :assigned_by_id, optional: true
   has_many :time_entries, dependent: :nullify
   has_many :job_equipment, dependent: :destroy
   has_many :equipment_items, through: :job_equipment, source: :equipment

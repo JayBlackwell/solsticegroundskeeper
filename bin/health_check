@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Health check script for Solstice Groundskeeper
+# Returns 0 if healthy, 1 if unhealthy
+
+set -e
+
+RAILS_ENV="${RAILS_ENV:-production}"
+BASE_URL="${BASE_URL:-http://localhost:3000}"
+
+echo "🏥 Health Check for Solstice Groundskeeper"
+echo "Environment: $RAILS_ENV"
+echo "URL: $BASE_URL"
+echo ""
+
+# Check if web server is responding
+echo -n "Web Server... "
+if curl -sf "$BASE_URL/up" > /dev/null; then
+    echo "✅ OK"
+else
+    echo "❌ FAILED"
+    exit 1
+fi
+
+# Check database connection
+echo -n "Database Connection... "
+if bundle exec rails runner "ActiveRecord::Base.connection.execute('SELECT 1')" RAILS_ENV=$RAILS_ENV 2>/dev/null; then
+    echo "✅ OK"
+else
+    echo "❌ FAILED"
+    exit 1
+fi
+
+# Check Redis connection (if configured)
+if [ -n "$REDIS_URL" ]; then
+    echo -n "Redis Connection... "
+    if redis-cli -u "$REDIS_URL" ping > /dev/null 2>&1; then
+        echo "✅ OK"
+    else
+        echo "⚠️  WARNING (optional service)"
+    fi
+fi
+
+echo ""
+echo "✅ All health checks passed!"
+exit 0

@@ -84,21 +84,23 @@
                   <% end %>
                 </td>
                 <td>
-                  <% checked = card.safety_card_items.where(is_checked: true).count %>
-                  <% total = card.safety_card_items.count %>
-                  <%= "#{checked}/#{total}" %>
+                  <%= "#{card.completed_items}/#{card.total_items}" %>
                 </td>
-                <td><%= card.safety_card_signatures.count %></td>
+                <td><%= card.signature_count %></td>
                 <td><%= card.created_by&.employee&.full_name || card.created_by&.email %></td>
                 <td>
-                  <div class="btn-group btn-group-sm">
-                    <%= link_to "View", safety_card_path(card), class: "btn btn-outline-primary" %>
+                  <div class="d-flex gap-1">
+                    <%= link_to "View", safety_card_path(card), class: "btn btn-sm btn-outline-primary" %>
                     <% if card.draft? %>
-                      <%= link_to "Edit", edit_safety_card_path(card), class: "btn btn-outline-secondary" %>
-                      <%= link_to "Publish", publish_safety_card_path(card), method: :post, data: { confirm: "Publish this safety card?" }, class: "btn btn-outline-success" %>
+                      <%= link_to "Edit", edit_safety_card_path(card), class: "btn btn-sm btn-outline-secondary" %>
+                      <%= form_with url: publish_safety_card_path(card), method: :post, local: false, data: { turbo_confirm: "Publish this safety card?" }, style: "display: inline-block;" do %>
+                        <%= submit_tag "Publish", class: "btn btn-sm btn-outline-success" %>
+                      <% end %>
                     <% end %>
                     <% if card.active? && current_user.employee && !card.signed_by?(current_user.employee) %>
-                      <%= link_to "Sign", sign_safety_card_path(card), method: :post, class: "btn btn-outline-info" %>
+                      <%= form_with url: sign_safety_card_path(card), method: :post, local: false, style: "display: inline-block;" do %>
+                        <%= submit_tag "Sign", class: "btn btn-sm btn-outline-info" %>
+                      <% end %>
                     <% end %>
                   </div>
                 </td>

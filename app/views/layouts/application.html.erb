@@ -37,6 +37,12 @@
               <% end %>
             </li>
             <li class="nav-item">
+              <%= link_to tasks_path, class: "nav-link #{current_page?(tasks_path) || current_page?(new_task_path) || (controller_name == 'tasks') ? 'active' : ''}" do %>
+                <i class="bi bi-list-task"></i>
+                <span>Tasks</span>
+              <% end %>
+            </li>
+            <li class="nav-item">
               <%= link_to employees_path, class: "nav-link #{current_page?(employees_path) ? 'active' : ''}" do %>
                 <i class="bi bi-people"></i>
                 <span>Employees</span>

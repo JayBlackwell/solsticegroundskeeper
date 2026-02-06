@@ -23,16 +23,22 @@
             <p class="mb-0"><%= @safety_card.description %></p>
           <% end %>
         </div>
-        <div class="btn-group">
+        <div class="d-flex gap-2">
           <% if @safety_card.draft? %>
             <%= link_to "Edit", edit_safety_card_path(@safety_card), class: "btn btn-outline-secondary" %>
-            <%= link_to "Publish", publish_safety_card_path(@safety_card), method: :post, data: { confirm: "Publish this safety card? Employees will be able to sign it." }, class: "btn btn-success" %>
+            <%= form_with url: publish_safety_card_path(@safety_card), method: :post, local: false, data: { turbo_confirm: "Publish this safety card? Employees will be able to sign it." }, style: "display: inline-block;" do %>
+              <%= submit_tag "Publish", class: "btn btn-success" %>
+            <% end %>
           <% end %>
           <% if @safety_card.active? && current_user.employee && !@safety_card.signed_by?(current_user.employee) %>
-            <%= link_to "Sign This Card", sign_safety_card_path(@safety_card), method: :post, class: "btn btn-primary" %>
+            <%= form_with url: sign_safety_card_path(@safety_card), method: :post, local: false, style: "display: inline-block;" do %>
+              <%= submit_tag "Sign This Card", class: "btn btn-primary" %>
+            <% end %>
           <% end %>
           <% if @safety_card.draft? %>
-            <%= link_to "Delete", safety_card_path(@safety_card), method: :delete, data: { confirm: "Are you sure?" }, class: "btn btn-outline-danger" %>
+            <%= form_with url: safety_card_path(@safety_card), method: :delete, local: false, data: { turbo_confirm: "Are you sure?" }, style: "display: inline-block;" do %>
+              <%= submit_tag "Delete", class: "btn btn-outline-danger" %>
+            <% end %>
           <% end %>
         </div>
       </div>
@@ -55,7 +61,7 @@
                     <input class="form-check-input" type="checkbox" <%= "checked" if item.is_checked %> disabled>
                   </div>
                   <div class="flex-grow-1">
-                    <%= item.description %>
+                    <%= item.item_text %>
                   </div>
                 </div>
               <% end %>
@@ -75,18 +81,6 @@
           <% end %>
         </div>
       </div>
-
-      <!-- Notes -->
-      <% if @safety_card.notes.present? %>
-        <div class="card">
-          <div class="card-header">
-            <h5 class="mb-0">Notes</h5>
-          </div>
-          <div class="card-body">
-            <%= simple_format(@safety_card.notes) %>
-          </div>
-        </div>
-      <% end %>
     </div>
 
     <!-- Signatures -->
