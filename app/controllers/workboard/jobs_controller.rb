@@ -112,16 +112,25 @@ module Workboard
     end
 
     def assign
-      result = Workboard::AssignJobService.call(
-        job: @job,
-        employee_id: params[:employee_id],
-        assigned_by: current_user
-      )
-
-      if result.success?
-        redirect_to workboard_job_path(@job), notice: "Job assigned successfully."
+      if request.get?
+        # Show assignment form
+        @employees = Employee.active.order(:last_name, :first_name)
+        render :assign
       else
-        redirect_to workboard_job_path(@job), alert: result.error
+        # Process assignment
+        result = Workboard::AssignJobService.call(
+          job: @job,
+          employee_id: params[:employee_id],
+          assigned_by: current_user
+        )
+
+        if result.success?
+          redirect_to workboard_job_path(@job), notice: "Job assigned successfully."
+        else
+          @employees = Employee.active.order(:last_name, :first_name)
+          flash.now[:alert] = result.error
+          render :assign, status: :unprocessable_entity
+        end
       end
     end
 
@@ -174,6 +183,7 @@ module Workboard
     def delete_batch
       date = params[:date]&.to_date || Date.current
       priority = params[:priority]&.to_i
+      max_priority = params[:max_priority]&.to_i || 3
 
       return head :bad_request unless priority
 
@@ -183,17 +193,28 @@ module Workboard
                 .where(priority: priority)
 
       if jobs.any?
-        render json: {
-          error: "Cannot delete batch with jobs. Please delete or move jobs first.",
-          job_count: jobs.count
-        }, status: :unprocessable_entity
+        redirect_to workboard_jobs_path(date: date, max_priority: max_priority),
+                    alert: "Cannot delete batch with jobs. Please delete or move jobs first."
       else
-        # Just redirect back with updated max_priority
-        redirect_to workboard_jobs_path(date: date, max_priority: params[:max_priority]),
+        # When deleting an empty batch, we need to shift priorities to close the gap
+        Job.transaction do
+          # Shift all higher priorities down by 1 to close the gap
+          ((priority + 1)..max_priority).each do |p|
+            Job.where(deleted_at: nil)
+               .where("job_date = ? OR (job_date <= ? AND end_date >= ?)", date, date, date)
+               .where(priority: p)
+               .update_all(priority: p - 1)
+          end
+        end
+
+        # After shifting, reduce max_priority by 1
+        new_max_priority = max_priority - 1
+
+        redirect_to workboard_jobs_path(date: date, max_priority: new_max_priority),
                     notice: "Task batch removed."
       end
     rescue StandardError => e
-      render json: { error: e.message }, status: :unprocessable_entity
+      redirect_to workboard_jobs_path(date: date), alert: e.message
     end
 
     def reorder_batches

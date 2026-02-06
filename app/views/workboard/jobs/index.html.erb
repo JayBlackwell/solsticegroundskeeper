@@ -84,10 +84,9 @@
             <%= link_to new_workboard_job_path(job: { job_date: @selected_date, priority: priority }), class: "btn btn-sm btn-light" do %>
               <i class="bi bi-plus-circle"></i> Add Job
             <% end %>
-            <%= button_to delete_batch_workboard_jobs_path(date: @selected_date, priority: priority, max_priority: @max_priority),
-                          method: :delete,
-                          form: { data: { turbo_confirm: jobs_for_priority.any? ? "This batch has #{jobs_for_priority.count} job(s). Please delete or move them first." : "Are you sure you want to remove this task batch?" } },
-                          class: "btn btn-sm btn-outline-light" do %>
+            <%= link_to delete_batch_workboard_jobs_path(date: @selected_date, priority: priority, max_priority: @max_priority),
+                        data: { turbo_method: :delete, turbo_confirm: jobs_for_priority.any? ? "This batch has #{jobs_for_priority.count} job(s). Please delete or move them first." : "Are you sure you want to remove this task batch?" },
+                        class: "btn btn-sm btn-outline-light" do %>
               <i class="bi bi-trash"></i>
             <% end %>
           </div>

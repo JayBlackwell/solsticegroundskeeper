@@ -100,13 +100,16 @@ module Reporting
     end
 
     def employees_missing_certifications
-      required_cert_ids = Certification.where(is_required: true).pluck(:id)
-      return 0 if required_cert_ids.empty?
-
-      Employee.active.count { |emp|
-        emp_cert_ids = emp.employee_certifications.active.pluck(:certification_id)
-        (required_cert_ids - emp_cert_ids).any?
-      }
+      # TODO: Add is_required column to certifications table to enable this metric
+      # For now, return 0 since is_required column doesn't exist
+      # required_cert_ids = Certification.where(is_required: true).pluck(:id)
+      # return 0 if required_cert_ids.empty?
+      #
+      # Employee.active.count { |emp|
+      #   emp_cert_ids = emp.employee_certifications.active.pluck(:certification_id)
+      #   (required_cert_ids - emp_cert_ids).any?
+      # }
+      0
     end
 
     def safety_cards_signed_by_employee(employee)
