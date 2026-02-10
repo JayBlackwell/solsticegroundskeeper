@@ -66,8 +66,11 @@
       <!-- Hour Tracking -->
       <% if @equipment.track_hours? %>
         <div class="card mb-3">
-          <div class="card-header">
+          <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Hour Tracking</h5>
+            <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#recordHoursModal">
+              <i class="fas fa-plus"></i> Record Hours
+            </button>
           </div>
           <div class="card-body">
             <div class="row g-3">
@@ -103,9 +106,9 @@
                   <tbody>
                     <% @recent_hour_readings.each do |reading| %>
                       <tr>
-                        <td><%= reading.recorded_at.strftime("%m/%d/%Y %I:%M %p") %></td>
-                        <td><%= number_with_delimiter(reading.hours.to_i) %></td>
-                        <td><%= reading.recorded_by&.full_name || "—" %></td>
+                        <td><%= reading.reading_date.strftime("%m/%d/%Y") %></td>
+                        <td><%= number_with_delimiter(reading.hour_reading.to_i) %></td>
+                        <td><%= reading.recorded_by ? "#{reading.recorded_by.first_name} #{reading.recorded_by.last_name}" : "—" %></td>
                       </tr>
                     <% end %>
                   </tbody>
@@ -181,3 +184,71 @@
     </div>
   </div>
 </div>
+
+<!-- Record Hours Modal -->
+<% if @equipment.track_hours? %>
+  <div class="modal fade" id="recordHoursModal" tabindex="-1" aria-labelledby="recordHoursModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <%= form_with url: record_hours_equipment_path(@equipment), method: :post, local: true do |f| %>
+          <div class="modal-header">
+            <h5 class="modal-title" id="recordHoursModalLabel">Record Hour Reading</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3">
+              <%= label_tag :hours, "Current Hour Meter Reading", class: "form-label" %>
+              <%= number_field_tag :hours, @equipment.current_hours, class: "form-control", required: true, step: "0.1", min: @equipment.current_hours %>
+              <div class="form-text">Enter the current reading from the equipment's hour meter</div>
+            </div>
+            <div class="alert alert-info">
+              <strong>Current Reading:</strong> <%= number_with_delimiter(@equipment.current_hours.to_i) %> hours
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <%= f.submit "Record Hours", class: "btn btn-primary" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+<% end %>
+
+<!-- Add Fuel Modal -->
+<% if @equipment.fuel_type.present? %>
+  <div class="modal fade" id="addFuelModal" tabindex="-1" aria-labelledby="addFuelModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <%= form_with url: add_fuel_equipment_path(@equipment), method: :post, local: true do |f| %>
+          <div class="modal-header">
+            <h5 class="modal-title" id="addFuelModalLabel">Add Fuel Entry</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3">
+              <%= label_tag :gallons, "Gallons Added", class: "form-label" %>
+              <%= number_field_tag :gallons, nil, class: "form-control", required: true, step: "0.1", min: "0" %>
+              <div class="form-text">Enter the number of gallons added</div>
+            </div>
+            <div class="mb-3">
+              <%= label_tag :cost, "Total Cost ($)", class: "form-label" %>
+              <%= number_field_tag :cost, nil, class: "form-control", required: true, step: "0.01", min: "0" %>
+              <div class="form-text">Enter the total cost of the fuel</div>
+            </div>
+            <div class="alert alert-info">
+              <strong>Fuel Type:</strong> <%= @equipment.fuel_type.upcase %><br>
+              <% if @equipment.fuel_capacity_gallons %>
+                <strong>Tank Capacity:</strong> <%= @equipment.fuel_capacity_gallons %> gallons
+              <% end %>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <%= f.submit "Add Fuel Entry", class: "btn btn-primary" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+<% end %>

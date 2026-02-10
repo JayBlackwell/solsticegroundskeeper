@@ -4,7 +4,8 @@ class SafetyCardItem < ApplicationRecord
   belongs_to :checked_by, class_name: "User", foreign_key: :checked_by_id, optional: true
 
   # Validations
-  validates :safety_card_id, presence: true
+  # Note: safety_card_id validation removed because belongs_to :safety_card is required by default in Rails 5+
+  # and the association is automatically set by Rails when using nested attributes
   validates :item_text, presence: true, length: { maximum: 500 }
   validates :sequence_order, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
 

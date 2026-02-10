@@ -14,6 +14,7 @@ Rails.application.routes.draw do
   namespace :workboard do
     resources :jobs do
       member do
+        get :assign
         post :assign
         post :start
         post :complete
@@ -55,6 +56,11 @@ Rails.application.routes.draw do
     member do
       post :publish
       post :sign
+    end
+    resources :safety_card_items, only: [] do
+      member do
+        patch :toggle_check
+      end
     end
   end
 

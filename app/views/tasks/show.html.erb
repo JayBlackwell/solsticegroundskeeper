@@ -175,12 +175,12 @@
           <h6 class="mb-0">Quick Actions</h6>
         </div>
         <div class="card-body">
-          <%= link_to toggle_favorite_task_path(@task), method: :patch, class: "btn btn-outline-warning w-100 mb-2" do %>
+          <%= link_to toggle_favorite_task_path(@task), data: { turbo_method: :patch }, class: "btn btn-outline-warning w-100 mb-2" do %>
             <i class="bi bi-star<%= '-fill' if @task.is_favorite %>"></i>
             <%= @task.is_favorite ? 'Remove from Favorites' : 'Add to Favorites' %>
           <% end %>
 
-          <%= link_to toggle_active_task_path(@task), method: :patch, class: "btn btn-outline-#{@task.is_active ? 'warning' : 'success'} w-100 mb-2" do %>
+          <%= link_to toggle_active_task_path(@task), data: { turbo_method: :patch }, class: "btn btn-outline-#{@task.is_active ? 'warning' : 'success'} w-100 mb-2" do %>
             <i class="bi bi-power"></i>
             <%= @task.is_active ? 'Deactivate Task' : 'Activate Task' %>
           <% end %>
@@ -189,7 +189,7 @@
             <i class="bi bi-plus-circle"></i> Create Job with This Task
           <% end %>
 
-          <%= link_to task_path(@task), method: :delete, data: { confirm: "Are you sure you want to delete this task?" }, class: "btn btn-outline-danger w-100" do %>
+          <%= link_to task_path(@task), data: { turbo_method: :delete, turbo_confirm: "Are you sure you want to delete this task?" }, class: "btn btn-outline-danger w-100" do %>
             <i class="bi bi-trash"></i> Delete Task
           <% end %>
         </div>

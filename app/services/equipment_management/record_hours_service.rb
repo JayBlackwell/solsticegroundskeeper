@@ -15,8 +15,8 @@ module EquipmentManagement
       hour_reading = EquipmentHourReading.new(
         equipment: @equipment,
         recorded_by: @recorded_by,
-        hours: @hours,
-        recorded_at: Time.current
+        hour_reading: @hours,
+        reading_date: Date.current
       )
 
       if hour_reading.save && @equipment.update(current_hours: @hours)

@@ -1,0 +1,80 @@
+<div class="container-fluid py-4">
+  <div class="row mb-4">
+    <div class="col">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><%= link_to "Workboard", workboard_jobs_path %></li>
+          <li class="breadcrumb-item"><%= link_to @job.task.name, workboard_job_path(@job) %></li>
+          <li class="breadcrumb-item active">Assign Job</li>
+        </ol>
+      </nav>
+      <h1 class="display-6">Assign Job</h1>
+      <p class="text-muted">Assign <strong><%= @job.task.name %></strong> to an employee</p>
+    </div>
+  </div>
+
+  <% if flash[:alert] %>
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+      <%= flash[:alert] %>
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  <% end %>
+
+  <div class="row">
+    <div class="col-lg-6">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="card-title mb-0">Job Details</h5>
+        </div>
+        <div class="card-body">
+          <dl class="row mb-0">
+            <dt class="col-sm-4">Task:</dt>
+            <dd class="col-sm-8"><%= @job.task.name %></dd>
+
+            <dt class="col-sm-4">Date:</dt>
+            <dd class="col-sm-8"><%= @job.job_date.strftime("%B %d, %Y") %></dd>
+
+            <dt class="col-sm-4">Priority:</dt>
+            <dd class="col-sm-8">
+              <%= render partial: "priority_badge", locals: { priority: @job.priority } %>
+            </dd>
+
+            <dt class="col-sm-4">Status:</dt>
+            <dd class="col-sm-8">
+              <%= render partial: "status_badge", locals: { status: @job.status } %>
+            </dd>
+
+            <% if @job.assigned_to %>
+              <dt class="col-sm-4">Currently Assigned:</dt>
+              <dd class="col-sm-8"><%= @job.assigned_to.full_name %></dd>
+            <% end %>
+          </dl>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="card-title mb-0">Select Employee</h5>
+        </div>
+        <div class="card-body">
+          <%= form_with url: assign_workboard_job_path(@job), method: :post, local: true do |f| %>
+            <div class="mb-3">
+              <%= label_tag :employee_id, "Assign to:", class: "form-label" %>
+              <%= select_tag :employee_id,
+                  options_from_collection_for_select(@employees, :id, :full_name, @job.employee_id),
+                  { prompt: "Select an employee...", class: "form-select", required: true } %>
+              <div class="form-text">Select an employee to assign this job to</div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2">
+              <%= link_to "Cancel", workboard_job_path(@job), class: "btn btn-secondary" %>
+              <%= f.submit "Assign Job", class: "btn btn-primary" %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

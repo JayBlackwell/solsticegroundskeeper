@@ -85,7 +85,7 @@ class EquipmentController < ApplicationController
     result = EquipmentManagement::RecordHoursService.call(
       equipment: @equipment,
       hours: params[:hours],
-      recorded_by: current_user.employee
+      recorded_by: current_user
     )
 
     if result.success?
@@ -102,7 +102,7 @@ class EquipmentController < ApplicationController
       equipment: @equipment,
       gallons: params[:gallons],
       cost: params[:cost],
-      recorded_by: current_user.employee
+      recorded_by: current_user
     )
 
     if result.success?

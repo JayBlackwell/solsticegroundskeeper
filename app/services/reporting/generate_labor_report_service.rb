@@ -55,7 +55,10 @@ module Reporting
                        .where(clock_in_at: @start_date.beginning_of_day..@end_date.end_of_day)
                        .where.not(clock_out_at: nil)
 
-      query = query.where(employee_id: @employee_ids) if @employee_ids.present?
+      # Filter out empty strings from employee_ids array before applying filter
+      if @employee_ids.present? && @employee_ids.any?(&:present?)
+        query = query.where(employee_id: @employee_ids.reject(&:blank?))
+      end
       query
     end
 

@@ -58,7 +58,10 @@ module Reporting
 
     def fetch_equipment
       query = Equipment.where(is_active: true)
-      query = query.where(id: @equipment_ids) if @equipment_ids.present?
+      # Filter out empty strings from equipment_ids array before applying filter
+      if @equipment_ids.present? && @equipment_ids.any?(&:present?)
+        query = query.where(id: @equipment_ids.reject(&:blank?))
+      end
       query
     end
 
@@ -100,7 +103,10 @@ module Reporting
                                   .where(reading_date: @start_date..@end_date)
                                   .order(reading_date: :desc)
 
-      query = query.where(equipment_id: @equipment_ids) if @equipment_ids.present?
+      # Filter out empty strings from equipment_ids array before applying filter
+      if @equipment_ids.present? && @equipment_ids.any?(&:present?)
+        query = query.where(equipment_id: @equipment_ids.reject(&:blank?))
+      end
       query.limit(100)
     end
 
@@ -109,7 +115,10 @@ module Reporting
                        .where(fill_date: @start_date..@end_date)
                        .order(fill_date: :desc)
 
-      query = query.where(equipment_id: @equipment_ids) if @equipment_ids.present?
+      # Filter out empty strings from equipment_ids array before applying filter
+      if @equipment_ids.present? && @equipment_ids.any?(&:present?)
+        query = query.where(equipment_id: @equipment_ids.reject(&:blank?))
+      end
       query.limit(100)
     end
 
