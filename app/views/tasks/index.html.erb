@@ -98,7 +98,7 @@
                   </td>
                   <td>
                     <div class="d-flex align-items-center">
-                      <% if task.color.present? %>
+                      <% if task.color.present? && task.color != "#000000" %>
                         <div class="me-2" style="width: 4px; height: 24px; background-color: <%= task.color %>; border-radius: 2px;"></div>
                       <% end %>
                       <div>
