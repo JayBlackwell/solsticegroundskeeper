@@ -92,7 +92,7 @@
               <% @tasks.each do |task| %>
                 <tr class="<%= 'table-secondary' unless task.is_active %>">
                   <td>
-                    <%= link_to toggle_favorite_task_path(task), method: :patch, class: "btn btn-sm btn-link p-0", title: task.is_favorite ? "Remove from favorites" : "Add to favorites" do %>
+                    <%= link_to toggle_favorite_task_path(task), data: { turbo_method: :patch }, class: "btn btn-sm btn-link p-0", title: task.is_favorite ? "Remove from favorites" : "Add to favorites" do %>
                       <i class="bi bi-star<%= '-fill text-warning' if task.is_favorite %>"></i>
                     <% end %>
                   </td>
@@ -141,10 +141,10 @@
                       <%= link_to edit_task_path(task), class: "btn btn-sm btn-outline-secondary", title: "Edit" do %>
                         <i class="bi bi-pencil"></i>
                       <% end %>
-                      <%= link_to toggle_active_task_path(task), method: :patch, class: "btn btn-sm btn-outline-#{task.is_active ? 'warning' : 'success'}", title: task.is_active ? "Deactivate" : "Activate" do %>
+                      <%= link_to toggle_active_task_path(task), data: { turbo_method: :patch }, class: "btn btn-sm btn-outline-#{task.is_active ? 'warning' : 'success'}", title: task.is_active ? "Deactivate" : "Activate" do %>
                         <i class="bi bi-power"></i>
                       <% end %>
-                      <%= link_to task_path(task), method: :delete, data: { confirm: "Are you sure you want to delete this task?" }, class: "btn btn-sm btn-outline-danger", title: "Delete" do %>
+                      <%= link_to task_path(task), data: { turbo_method: :delete, turbo_confirm: "Are you sure you want to delete this task?" }, class: "btn btn-sm btn-outline-danger", title: "Delete" do %>
                         <i class="bi bi-trash"></i>
                       <% end %>
                     </div>
