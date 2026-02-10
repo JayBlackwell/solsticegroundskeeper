@@ -85,7 +85,7 @@
        data-batch-sortable-date-value="<%= @selected_date %>">
     <% @priorities.each_with_index do |priority, index| %>
       <% jobs_for_priority = @jobs_by_priority[priority] %>
-      <% batch_number = @priorities.length - index %>
+      <% batch_number = index + 1 %>
       <% priority_label = "Task Batch #{batch_number}" %>
 
       <div class="card mb-3" data-batch-priority="<%= priority %>">

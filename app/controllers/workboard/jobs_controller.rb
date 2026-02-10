@@ -28,8 +28,9 @@ module Workboard
 
       @max_priority = [ max_priority_param || default_max, 10 ].min # Cap at 10
 
-      # Build complete priority list from max down to 1
-      all_priorities = (@max_priority.downto(1)).to_a
+      # Build complete priority list from 1 up to max (1, 2, 3...)
+      # Lower priority numbers appear first (top of page)
+      all_priorities = (1..@max_priority).to_a
 
       # Group jobs by priority dynamically
       @jobs_by_priority = {}
@@ -221,22 +222,38 @@ module Workboard
       date = params[:date]&.to_date || Date.current
       priorities = params[:priorities] || []
 
-      # priorities is an array like [4, 3, 5, 2, 1] representing new order (high to low)
+      # priorities is an array like [1, 3, 2] representing new order (low to high)
+      # Index 0 = priority 1 (top), Index 1 = priority 2, etc.
       # We need to reassign job priorities based on this new order
 
       return head :bad_request if priorities.empty?
 
       Job.transaction do
+        # Step 1: Move all batches to temporary negative priorities to avoid conflicts
         priorities.each_with_index do |old_priority, index|
           old_priority = old_priority.to_i
-          new_priority = priorities.length - index # Reverse so highest number is first batch
+          temp_priority = -(index + 1) # Use negative numbers as temp values
 
           # Find all jobs in this batch for this date
           jobs = Job.where(deleted_at: nil)
                     .where("job_date = ? OR (job_date <= ? AND end_date >= ?)", date, date, date)
                     .where(priority: old_priority)
 
-          # Update their priority to the new value
+          # Update to temporary priority
+          jobs.update_all(priority: temp_priority) if jobs.any?
+        end
+
+        # Step 2: Move from temporary to final priorities
+        priorities.each_with_index do |_old_priority, index|
+          temp_priority = -(index + 1)
+          new_priority = index + 1 # First batch = priority 1, second = priority 2, etc.
+
+          # Find jobs with the temporary priority
+          jobs = Job.where(deleted_at: nil)
+                    .where("job_date = ? OR (job_date <= ? AND end_date >= ?)", date, date, date)
+                    .where(priority: temp_priority)
+
+          # Update to final priority
           jobs.update_all(priority: new_priority) if jobs.any?
         end
       end
