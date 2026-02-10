@@ -4,25 +4,42 @@
     <div class="col-auto">
       <h1 class="display-6 mb-0">Workboard</h1>
     </div>
-    <div class="col d-flex justify-content-center align-items-center">
-      <%= link_to workboard_jobs_path(date: @selected_date - 1.day), class: "btn btn-outline-secondary btn-sm me-2" do %>
+    <div class="col d-flex justify-content-center align-items-center gap-2">
+      <%= link_to workboard_jobs_path(date: @selected_date - 1.day), class: "btn btn-outline-secondary btn-sm", title: "Previous Day", data: { turbo: true } do %>
         <i class="bi bi-chevron-left"></i>
       <% end %>
-      <div class="d-flex align-items-center">
-        <h4 class="mb-0 mx-3">
+      <div class="d-flex align-items-center gap-2">
+        <h4 class="mb-0">
           <%= @selected_date.strftime("%A, %m/%d/%Y") %>
+          <% if @selected_date == Date.current %>
+            <span class="badge bg-success ms-2">Today</span>
+          <% elsif @selected_date == Date.current - 1.day %>
+            <span class="badge bg-secondary ms-2">Yesterday</span>
+          <% elsif @selected_date == Date.current + 1.day %>
+            <span class="badge bg-info ms-2">Tomorrow</span>
+          <% end %>
         </h4>
         <%= form_with url: workboard_jobs_path, method: :get, local: true, class: "d-inline-block" do |f| %>
-          <%= f.date_field :date, value: @selected_date, class: "form-control form-control-sm d-inline-block", style: "width: auto;", onchange: "this.form.submit()" %>
+          <%= f.date_field :date, value: @selected_date, class: "form-control form-control-sm", style: "width: auto;", onchange: "this.form.submit()", title: "Select date" %>
+        <% end %>
+        <% unless @selected_date == Date.current %>
+          <%= link_to workboard_jobs_path(date: Date.current), class: "btn btn-success btn-sm", title: "Jump to Today" do %>
+            <i class="bi bi-calendar-day"></i> Today
+          <% end %>
         <% end %>
       </div>
-      <%= link_to workboard_jobs_path(date: @selected_date + 1.day), class: "btn btn-outline-secondary btn-sm ms-2" do %>
+      <%= link_to workboard_jobs_path(date: @selected_date + 1.day), class: "btn btn-outline-secondary btn-sm", title: "Next Day", data: { turbo: true } do %>
         <i class="bi bi-chevron-right"></i>
       <% end %>
     </div>
-    <div class="col-auto">
-      <span class="badge bg-info me-2">Workday Hours: <%= number_with_precision(@workday_hours, precision: 1) %></span>
-      <%= link_to "New Job", new_workboard_job_path, class: "btn btn-primary" %>
+    <div class="col-auto d-flex align-items-center gap-2">
+      <span class="badge bg-info">Workday Hours: <%= number_with_precision(@workday_hours, precision: 1) %></span>
+      <button class="btn btn-outline-secondary btn-sm" onclick="document.dispatchEvent(new KeyboardEvent('keydown', { key: '?' }))" title="Keyboard Shortcuts">
+        <i class="bi bi-keyboard"></i>
+      </button>
+      <%= link_to new_workboard_job_path, class: "btn btn-primary" do %>
+        <i class="bi bi-plus-circle"></i> New Job
+      <% end %>
     </div>
   </div>
 
@@ -98,12 +115,17 @@
         <% if jobs_for_priority.any? %>
           <% jobs_for_priority.each_with_index do |job, job_index| %>
               <div class="job-item border-bottom p-3 position-relative" data-job-id="<%= job.id %>" data-priority="<%= priority %>">
+                <!-- Bulk select checkbox -->
+                <div class="position-absolute" style="left: 8px; top: 10px; z-index: 10;">
+                  <input type="checkbox" class="form-check-input bulk-select-job" value="<%= job.id %>" title="Select job for bulk actions">
+                </div>
+
                 <!-- Drag handle -->
-                <div class="drag-handle position-absolute start-0 top-50 translate-middle-y text-muted" style="cursor: grab; padding-left: 8px;">
+                <div class="drag-handle position-absolute text-muted" style="cursor: grab; left: 32px; top: 50%; transform: translateY(-50%);">
                   <i class="bi bi-grip-vertical"></i>
                 </div>
 
-                <div class="d-flex justify-content-between align-items-start" style="margin-left: 30px;">
+                <div class="d-flex justify-content-between align-items-start" style="margin-left: 55px;">
                   <div class="flex-grow-1">
                     <!-- Job number and task name -->
                     <div class="d-flex align-items-center mb-2">
@@ -186,4 +208,298 @@
       <small class="text-muted">Maximum of 10 task batches reached</small>
     </div>
   <% end %>
+
+  <%# Floating bulk actions toolbar %>
+  <div id="bulk-actions-toolbar" class="position-fixed bottom-0 start-50 translate-middle-x bg-dark text-white shadow-lg rounded-top p-3 d-none" style="z-index: 1050; min-width: 400px;">
+    <div class="d-flex align-items-center justify-content-between">
+      <div class="d-flex align-items-center gap-3">
+        <span id="bulk-selected-count" class="badge bg-primary fs-6">0 selected</span>
+        <button class="btn btn-sm btn-light" onclick="selectAllJobs()">
+          <i class="bi bi-check-square"></i> Select All
+        </button>
+        <button class="btn btn-sm btn-light" onclick="clearSelection()">
+          <i class="bi bi-x-square"></i> Clear
+        </button>
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-sm btn-success" onclick="showBulkAssignModal()">
+          <i class="bi bi-person-plus"></i> Assign to Employee
+        </button>
+        <button class="btn btn-sm btn-danger" onclick="bulkDeleteJobs()">
+          <i class="bi bi-trash"></i> Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <%# Bulk Assign Modal %>
+  <div class="modal fade" id="bulkAssignModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Bulk Assign Jobs</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <p>Assign <strong><span id="bulk-assign-count">0</span> job(s)</strong> to:</p>
+          <select id="bulk-assign-employee" class="form-select">
+            <option value="">Select an employee...</option>
+            <% Employee.active.order(:last_name, :first_name).each do |employee| %>
+              <option value="<%= employee.id %>"><%= employee.full_name %></option>
+            <% end %>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-primary" onclick="performBulkAssign()">Assign Jobs</button>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
+
+<script>
+// Keyboard shortcuts for workboard navigation
+document.addEventListener('turbo:load', function() {
+  // Only add keyboard shortcuts on the workboard page
+  if (!window.location.pathname.includes('/workboard/jobs')) return;
+
+  document.addEventListener('keydown', function(e) {
+    // Ignore if user is typing in an input field
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') {
+      return;
+    }
+
+    // Left arrow key - previous day
+    if (e.key === 'ArrowLeft' || e.key === 'h') {
+      e.preventDefault();
+      const prevDayBtn = document.querySelector('a[href*="date="][title="Previous Day"]');
+      if (prevDayBtn) {
+        Turbo.visit(prevDayBtn.href);
+      }
+    }
+
+    // Right arrow key - next day
+    if (e.key === 'ArrowRight' || e.key === 'l') {
+      e.preventDefault();
+      const nextDayBtn = document.querySelector('a[href*="date="][title="Next Day"]');
+      if (nextDayBtn) {
+        Turbo.visit(nextDayBtn.href);
+      }
+    }
+
+    // 't' key - jump to today
+    if (e.key === 't' || e.key === 'T') {
+      e.preventDefault();
+      const todayBtn = document.querySelector('a[href*="date="][title="Jump to Today"]');
+      if (todayBtn) {
+        Turbo.visit(todayBtn.href);
+      } else {
+        // Already on today, show a brief toast
+        showToast('Already viewing today');
+      }
+    }
+
+    // 'n' key - new job
+    if (e.key === 'n' || e.key === 'N') {
+      e.preventDefault();
+      const newJobBtn = document.querySelector('a[href*="workboard/jobs/new"]');
+      if (newJobBtn) {
+        window.location.href = newJobBtn.href;
+      }
+    }
+
+    // '?' key - show keyboard shortcuts help
+    if (e.key === '?') {
+      e.preventDefault();
+      showKeyboardHelp();
+    }
+  });
+
+  function showToast(message) {
+    const toast = document.createElement('div');
+    toast.className = 'position-fixed bottom-0 end-0 p-3';
+    toast.style.zIndex = '9999';
+    toast.innerHTML = `
+      <div class="toast show" role="alert">
+        <div class="toast-body bg-info text-white rounded">
+          ${message}
+        </div>
+      </div>
+    `;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 2000);
+  }
+
+  function showKeyboardHelp() {
+    const existingHelp = document.getElementById('keyboard-shortcuts-help');
+    if (existingHelp) {
+      existingHelp.remove();
+      return;
+    }
+
+    const helpModal = document.createElement('div');
+    helpModal.id = 'keyboard-shortcuts-help';
+    helpModal.className = 'position-fixed top-50 start-50 translate-middle bg-white shadow-lg rounded p-4';
+    helpModal.style.zIndex = '9999';
+    helpModal.style.maxWidth = '500px';
+    helpModal.innerHTML = `
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0"><i class="bi bi-keyboard"></i> Keyboard Shortcuts</h5>
+        <button type="button" class="btn-close" onclick="document.getElementById('keyboard-shortcuts-help').remove()"></button>
+      </div>
+      <table class="table table-sm">
+        <tbody>
+          <tr><td><kbd>←</kbd> or <kbd>h</kbd></td><td>Previous day</td></tr>
+          <tr><td><kbd>→</kbd> or <kbd>l</kbd></td><td>Next day</td></tr>
+          <tr><td><kbd>t</kbd></td><td>Jump to today</td></tr>
+          <tr><td><kbd>n</kbd></td><td>New job</td></tr>
+          <tr><td><kbd>?</kbd></td><td>Show this help</td></tr>
+        </tbody>
+      </table>
+      <small class="text-muted">Press <kbd>?</kbd> again or <kbd>Esc</kbd> to close</small>
+    `;
+    document.body.appendChild(helpModal);
+
+    // Close on Escape key
+    const closeOnEscape = (e) => {
+      if (e.key === 'Escape' || e.key === '?') {
+        helpModal.remove();
+        document.removeEventListener('keydown', closeOnEscape);
+      }
+    };
+    document.addEventListener('keydown', closeOnEscape);
+
+    // Close on backdrop click
+    const backdrop = document.createElement('div');
+    backdrop.className = 'position-fixed top-0 start-0 w-100 h-100 bg-dark bg-opacity-50';
+    backdrop.style.zIndex = '9998';
+    backdrop.onclick = () => {
+      helpModal.remove();
+      backdrop.remove();
+    };
+    document.body.insertBefore(backdrop, helpModal);
+  }
+
+  // Bulk operations functionality
+  function updateBulkToolbar() {
+    const checkboxes = document.querySelectorAll('.bulk-select-job:checked');
+    const toolbar = document.getElementById('bulk-actions-toolbar');
+    const countSpan = document.getElementById('bulk-selected-count');
+
+    if (checkboxes.length > 0) {
+      toolbar.classList.remove('d-none');
+      countSpan.textContent = `${checkboxes.length} selected`;
+    } else {
+      toolbar.classList.add('d-none');
+    }
+  }
+
+  // Add event listeners to all bulk select checkboxes
+  document.addEventListener('change', function(e) {
+    if (e.target.classList.contains('bulk-select-job')) {
+      updateBulkToolbar();
+    }
+  });
+});
+
+// Global functions for bulk operations
+function selectAllJobs() {
+  document.querySelectorAll('.bulk-select-job').forEach(cb => {
+    cb.checked = true;
+  });
+  document.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+function clearSelection() {
+  document.querySelectorAll('.bulk-select-job').forEach(cb => {
+    cb.checked = false;
+  });
+  const toolbar = document.getElementById('bulk-actions-toolbar');
+  toolbar.classList.add('d-none');
+}
+
+function showBulkAssignModal() {
+  const checkboxes = document.querySelectorAll('.bulk-select-job:checked');
+  const count = checkboxes.length;
+
+  if (count === 0) {
+    alert('Please select at least one job');
+    return;
+  }
+
+  document.getElementById('bulk-assign-count').textContent = count;
+  const modal = new bootstrap.Modal(document.getElementById('bulkAssignModal'));
+  modal.show();
+}
+
+async function performBulkAssign() {
+  const employeeId = document.getElementById('bulk-assign-employee').value;
+  const checkboxes = document.querySelectorAll('.bulk-select-job:checked');
+
+  if (!employeeId) {
+    alert('Please select an employee');
+    return;
+  }
+
+  const jobIds = Array.from(checkboxes).map(cb => cb.value);
+  const token = document.querySelector('meta[name="csrf-token"]').content;
+
+  try {
+    const promises = jobIds.map(jobId =>
+      fetch(`/workboard/jobs/${jobId}/assign`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': token,
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({ employee_id: employeeId })
+      })
+    );
+
+    await Promise.all(promises);
+
+    // Close modal and reload page
+    bootstrap.Modal.getInstance(document.getElementById('bulkAssignModal')).hide();
+    window.location.reload();
+  } catch (error) {
+    console.error('Error assigning jobs:', error);
+    alert('Failed to assign some jobs. Please try again.');
+  }
+}
+
+async function bulkDeleteJobs() {
+  const checkboxes = document.querySelectorAll('.bulk-select-job:checked');
+
+  if (checkboxes.length === 0) {
+    alert('Please select at least one job');
+    return;
+  }
+
+  if (!confirm(`Are you sure you want to delete ${checkboxes.length} job(s)?`)) {
+    return;
+  }
+
+  const jobIds = Array.from(checkboxes).map(cb => cb.value);
+  const token = document.querySelector('meta[name="csrf-token"]').content;
+
+  try {
+    const promises = jobIds.map(jobId =>
+      fetch(`/workboard/jobs/${jobId}`, {
+        method: 'DELETE',
+        headers: {
+          'X-CSRF-Token': token,
+          'Accept': 'application/json'
+        }
+      })
+    );
+
+    await Promise.all(promises);
+    window.location.reload();
+  } catch (error) {
+    console.error('Error deleting jobs:', error);
+    alert('Failed to delete some jobs. Please try again.');
+  }
+}
+</script>
