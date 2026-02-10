@@ -54,8 +54,16 @@
 
           <div class="mb-3">
             <%= f.label :color, "Color Tag (optional)", class: "form-label" %>
-            <%= f.color_field :color, class: "form-control form-control-color", style: "width: 100px;" %>
-            <small class="text-muted">Visual indicator color for this task</small>
+            <div class="mb-2">
+              <div class="form-check">
+                <input type="checkbox" class="form-check-input" id="use_color_tag" <%= 'checked' if f.object.color.present? %>>
+                <label class="form-check-label" for="use_color_tag">Use color tag for this task</label>
+              </div>
+            </div>
+            <div id="color_picker_container" style="<%= 'display: none;' unless f.object.color.present? %>">
+              <%= f.color_field :color, class: "form-control form-control-color", style: "width: 100px;", id: "task_color_field", value: f.object.color || '#3498db' %>
+              <small class="text-muted d-block mt-1">Visual indicator color for this task</small>
+            </div>
           </div>
         </div>
       </div>
@@ -172,6 +180,30 @@
     if (seasonalCheckbox) {
       seasonalCheckbox.addEventListener('change', toggleSeasonalFields);
       toggleSeasonalFields();
+    }
+
+    // Toggle color picker
+    const useColorCheckbox = document.getElementById('use_color_tag');
+    const colorPickerContainer = document.getElementById('color_picker_container');
+    const colorField = document.getElementById('task_color_field');
+
+    function toggleColorPicker() {
+      if (useColorCheckbox.checked) {
+        colorPickerContainer.style.display = 'block';
+        // If field is empty or has default black, set a nice blue color
+        if (!colorField.value || colorField.value === '' || colorField.value === '#000000') {
+          colorField.value = '#3498db';
+        }
+      } else {
+        colorPickerContainer.style.display = 'none';
+        // Clear the color value when unchecked
+        colorField.value = '';
+      }
+    }
+
+    if (useColorCheckbox) {
+      useColorCheckbox.addEventListener('change', toggleColorPicker);
+      toggleColorPicker();
     }
   });
 </script>
