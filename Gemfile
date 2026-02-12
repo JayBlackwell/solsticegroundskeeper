@@ -20,7 +20,7 @@ gem "devise", "~> 4.9"
 gem "pundit", "~> 2.3"
 
 # UI Components
-gem "view_component", "~> 3.9"
+gem "view_component", "~> 4.3"
 
 # File Uploads
 gem "aws-sdk-s3", "~> 1.140"
