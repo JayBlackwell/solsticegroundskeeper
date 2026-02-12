@@ -1,0 +1,111 @@
+<% content_for :page_title, "Height of Cut - Areas" %>
+
+<div class="container-fluid py-4">
+  <div class="row mb-4 align-items-center">
+    <div class="col">
+      <h1 class="display-6 mb-0">Height of Cut - Areas</h1>
+      <p class="text-muted">Manage cutting heights for different turf areas</p>
+    </div>
+    <div class="col-auto">
+      <%= link_to daily_turf_management_hoc_readings_path, class: "btn btn-success me-2" do %>
+        <i class="bi bi-calendar-check"></i> Daily Readings
+      <% end %>
+      <%= link_to new_turf_management_hoc_area_path, class: "btn btn-primary" do %>
+        <i class="bi bi-plus-circle"></i> New Area
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Active Areas -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <h5 class="mb-0">Active Areas</h5>
+    </div>
+    <div class="card-body">
+      <% if @active_areas.any? %>
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Measurement Unit</th>
+                <th>Latest Reading</th>
+                <th>Sort Order</th>
+                <th style="width: 200px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @active_areas.each do |area| %>
+                <tr>
+                  <td><strong><%= area.name %></strong></td>
+                  <td><%= area.measurement_unit.titleize %></td>
+                  <td>
+                    <% if area.latest_reading %>
+                      <%= area.latest_reading.formatted_measurement %>
+                      <small class="text-muted">(<%= area.latest_reading.reading_date.strftime("%m/%d") %>)</small>
+                    <% else %>
+                      <span class="text-muted">No readings yet</span>
+                    <% end %>
+                  </td>
+                  <td><%= area.sort_order %></td>
+                  <td>
+                    <%= link_to turf_management_hoc_area_path(area), class: "btn btn-sm btn-outline-secondary", title: "View" do %>
+                      <i class="bi bi-eye"></i>
+                    <% end %>
+                    <%= link_to edit_turf_management_hoc_area_path(area), class: "btn btn-sm btn-outline-secondary", title: "Edit" do %>
+                      <i class="bi bi-pencil"></i>
+                    <% end %>
+                    <%= link_to turf_management_hoc_area_path(area), method: :delete, data: { turbo_method: :delete, turbo_confirm: "Are you sure?" }, class: "btn btn-sm btn-outline-danger", title: "Delete" do %>
+                      <i class="bi bi-trash"></i>
+                    <% end %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% else %>
+        <div class="text-center py-5">
+          <i class="bi bi-clipboard-x text-muted" style="font-size: 3rem;"></i>
+          <p class="text-muted mt-3">No active areas found. Create your first area to get started!</p>
+          <%= link_to "Create Area", new_turf_management_hoc_area_path, class: "btn btn-primary" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Inactive Areas -->
+  <% if @inactive_areas.any? %>
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0">Inactive Areas</h5>
+      </div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Measurement Unit</th>
+                <th style="width: 200px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @inactive_areas.each do |area| %>
+                <tr class="table-secondary">
+                  <td><%= area.name %></td>
+                  <td><%= area.measurement_unit.titleize %></td>
+                  <td>
+                    <%= link_to edit_turf_management_hoc_area_path(area), class: "btn btn-sm btn-outline-secondary" do %>
+                      <i class="bi bi-pencil"></i> Edit
+                    <% end %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</div>

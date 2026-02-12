@@ -1,0 +1,74 @@
+<div class="container-fluid py-4">
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h4 class="mb-0"><i class="bi bi-geo-alt"></i> Daily Pin Placements</h4>
+          <div class="d-flex gap-2 align-items-center">
+            <%= link_to turf_management_pin_placements_path(date: @selected_date.prev_day), class: "btn btn-outline-secondary btn-sm" do %>
+              <i class="bi bi-arrow-left"></i> Previous Day
+            <% end %>
+
+            <%= form_with url: daily_turf_management_pin_placements_path, method: :get, local: true, class: "d-inline" do |f| %>
+              <%= f.date_field :date, value: @selected_date, class: "form-control form-control-sm d-inline-block w-auto", onchange: "this.form.submit()" %>
+            <% end %>
+
+            <%= link_to turf_management_pin_placements_path(date: @selected_date.next_day), class: "btn btn-outline-secondary btn-sm" do %>
+              Next Day <i class="bi bi-arrow-right"></i>
+            <% end %>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <h5 class="mb-3"><%= @selected_date.strftime("%A, %B %d, %Y") %></h5>
+
+          <%= form_with url: bulk_create_turf_management_pin_placements_path, method: :post do |f| %>
+            <%= f.hidden_field :date, value: @selected_date %>
+
+            <div class="table-responsive">
+              <table class="table table-bordered table-hover">
+                <thead class="table-light">
+                  <tr>
+                    <th>Hole</th>
+                    <% @pin_locations.each do |location| %>
+                      <th class="text-center"><%= location.name %></th>
+                    <% end %>
+                    <th>Notes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% (1..18).each do |hole| %>
+                    <tr>
+                      <td class="fw-bold">Hole <%= hole %></td>
+                      <% @pin_locations.each do |location| %>
+                        <% existing = @placements_by_hole[hole][location.id] %>
+                        <td class="text-center">
+                          <% if existing %>
+                            <span class="badge bg-success">✓</span>
+                            <%= link_to turf_management_pin_placement_path(existing), method: :delete, class: "btn btn-sm btn-outline-danger ms-2", data: { confirm: "Remove this placement?" } do %>
+                              <i class="bi bi-x"></i>
+                            <% end %>
+                          <% else %>
+                            <%= check_box_tag "placements[#{hole}][#{location.id}]", "1", false, class: "form-check-input" %>
+                          <% end %>
+                        </td>
+                      <% end %>
+                      <td>
+                        <%= text_field_tag "notes[#{hole}]", "", class: "form-control form-control-sm", placeholder: "Optional notes" %>
+                      </td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-3">
+              <%= link_to "Manage Pin Locations", turf_management_pin_locations_path, class: "btn btn-outline-secondary" %>
+              <%= f.submit "Save Pin Placements", class: "btn btn-primary" %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

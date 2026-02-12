@@ -1,0 +1,64 @@
+<div class="container-fluid py-4">
+  <div class="row mb-4">
+    <div class="col-12">
+      <h1 class="display-6"><i class="bi bi-rulers"></i> Turf Management</h1>
+      <p class="text-muted">Manage height of cut, pin placements, and mow patterns</p>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Height of Cut Card -->
+    <div class="col-md-4">
+      <div class="card h-100 shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title"><i class="bi bi-rulers"></i> Height of Cut</h5>
+          <p class="card-text">Track daily cutting heights for greens, tees, fairways, and roughs.</p>
+          <div class="d-grid gap-2">
+            <%= link_to daily_turf_management_hoc_readings_path, class: "btn btn-primary" do %>
+              <i class="bi bi-pencil"></i> Daily Readings
+            <% end %>
+            <%= link_to turf_management_hoc_areas_path, class: "btn btn-outline-secondary" do %>
+              <i class="bi bi-gear"></i> Manage Areas
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pin Placements Card -->
+    <div class="col-md-4">
+      <div class="card h-100 shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title"><i class="bi bi-geo-alt"></i> Pin Placements</h5>
+          <p class="card-text">Record daily pin locations for all 18 holes on the golf course.</p>
+          <div class="d-grid gap-2">
+            <%= link_to daily_turf_management_pin_placements_path, class: "btn btn-primary" do %>
+              <i class="bi bi-pencil"></i> Daily Placements
+            <% end %>
+            <%= link_to turf_management_pin_locations_path, class: "btn btn-outline-secondary" do %>
+              <i class="bi bi-gear"></i> Manage Locations
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mow Patterns Card -->
+    <div class="col-md-4">
+      <div class="card h-100 shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title"><i class="bi bi-grid-3x3"></i> Mow Patterns</h5>
+          <p class="card-text">Track mowing patterns and directions for optimal turf appearance.</p>
+          <div class="d-grid gap-2">
+            <%= link_to daily_turf_management_mow_entries_path, class: "btn btn-primary" do %>
+              <i class="bi bi-pencil"></i> Daily Entries
+            <% end %>
+            <%= link_to turf_management_mow_patterns_path, class: "btn btn-outline-secondary" do %>
+              <i class="bi bi-gear"></i> Manage Patterns
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

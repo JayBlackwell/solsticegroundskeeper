@@ -1,0 +1,101 @@
+<div class="container-fluid py-4">
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h4 class="mb-0"><i class="bi bi-grid-3x3"></i> Daily Mow Patterns</h4>
+          <div class="d-flex gap-2 align-items-center">
+            <%= link_to daily_turf_management_mow_entries_path(date: @selected_date.prev_day), class: "btn btn-outline-secondary btn-sm" do %>
+              <i class="bi bi-arrow-left"></i> Previous Day
+            <% end %>
+
+            <%= form_with url: daily_turf_management_mow_entries_path, method: :get, local: true, class: "d-inline" do |f| %>
+              <%= f.date_field :date, value: @selected_date, class: "form-control form-control-sm d-inline-block w-auto", onchange: "this.form.submit()" %>
+            <% end %>
+
+            <%= link_to daily_turf_management_mow_entries_path(date: @selected_date.next_day), class: "btn btn-outline-secondary btn-sm" do %>
+              Next Day <i class="bi bi-arrow-right"></i>
+            <% end %>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <h5 class="mb-3"><%= @selected_date.strftime("%A, %B %d, %Y") %></h5>
+
+          <%= form_with url: bulk_create_turf_management_mow_entries_path, method: :post do |f| %>
+            <%= f.hidden_field :date, value: @selected_date %>
+
+            <% if @mow_patterns.any? %>
+              <div class="table-responsive">
+                <table class="table table-striped">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Pattern Name</th>
+                      <th>Area Type</th>
+                      <th>Current Direction</th>
+                      <th>Direction</th>
+                      <th>Notes</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% @mow_patterns.each do |pattern| %>
+                      <% existing = @entries_by_pattern[pattern.id] %>
+                      <% latest = pattern.latest_entry unless existing %>
+                      <tr>
+                        <td class="fw-bold"><%= pattern.name %></td>
+                        <td><%= pattern.area_type&.titleize || '-' %></td>
+                        <td>
+                          <% if existing %>
+                            <span class="badge bg-success"><%= existing.direction_display %></span>
+                          <% elsif latest %>
+                            <span class="badge bg-secondary"><%= latest.direction_display %> (from <%= latest.mow_date.strftime("%m/%d") %>)</span>
+                          <% else %>
+                            <span class="text-muted">-</span>
+                          <% end %>
+                        </td>
+                        <td>
+                          <%= select_tag "entries[#{pattern.id}][direction]",
+                                        options_for_select([
+                                          ['- Select Direction -', ''],
+                                          ['North', 'north'],
+                                          ['South', 'south'],
+                                          ['East', 'east'],
+                                          ['West', 'west'],
+                                          ['Northeast', 'northeast'],
+                                          ['Northwest', 'northwest'],
+                                          ['Southeast', 'southeast'],
+                                          ['Southwest', 'southwest'],
+                                          ['Vertical', 'vertical'],
+                                          ['Horizontal', 'horizontal'],
+                                          ['Diagonal', 'diagonal'],
+                                          ['Checkerboard', 'checkerboard']
+                                        ], existing&.direction),
+                                        class: "form-select" %>
+                        </td>
+                        <td>
+                          <%= text_field_tag "entries[#{pattern.id}][notes]",
+                                            existing&.notes,
+                                            class: "form-control",
+                                            placeholder: "Optional notes" %>
+                        </td>
+                      </tr>
+                    <% end %>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="d-flex justify-content-between align-items-center mt-3">
+                <%= link_to "Manage Mow Patterns", turf_management_mow_patterns_path, class: "btn btn-outline-secondary" %>
+                <%= f.submit "Save Mow Entries", class: "btn btn-primary" %>
+              </div>
+            <% else %>
+              <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i> No mow patterns defined. <%= link_to "Create a mow pattern", new_turf_management_mow_pattern_path %> to get started.
+              </div>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,37 @@
+<%
+  # HOC Widget - Display today's height of cut readings
+  date = local_assigns[:date] || Date.current
+  hoc_areas = HocArea.active.ordered
+  readings = {}
+  hoc_areas.each do |area|
+    readings[area.id] = area.reading_for_date(date)
+  end
+%>
+
+<% if hoc_areas.any? %>
+  <div class="card mb-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h6 class="mb-0"><i class="bi bi-rulers"></i> Height of Cut</h6>
+      <%= link_to daily_turf_management_hoc_readings_path(date: date), class: "btn btn-sm btn-outline-primary" do %>
+        <i class="bi bi-pencil"></i> Update
+      <% end %>
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <% hoc_areas.each do |area| %>
+          <% reading = readings[area.id] %>
+          <div class="col-6 col-md-3 mb-2">
+            <div class="p-2 bg-light rounded text-center">
+              <small class="text-muted d-block"><%= area.name %></small>
+              <% if reading %>
+                <strong class="text-success"><%= reading.formatted_measurement %></strong>
+              <% else %>
+                <span class="text-muted">-</span>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+<% end %>

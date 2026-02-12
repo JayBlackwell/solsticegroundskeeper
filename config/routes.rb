@@ -10,6 +10,54 @@ Rails.application.routes.draw do
   get "service-worker" => "pwa#service_worker", as: :pwa_service_worker
   get "manifest" => "pwa#manifest", as: :pwa_manifest
 
+  # Display Board - Public-facing display (no authentication required)
+  namespace :display_board do
+    root "display#index"
+    get "display", to: "display#index"
+  end
+
+  # Turf Management - Height of Cut, Mow Patterns, Pin Locations
+  namespace :turf_management do
+    root "turf#index"
+
+    resources :hoc_areas do
+      resources :hoc_readings, only: [ :create, :destroy ]
+    end
+    resources :hoc_readings, only: [ :index ] do
+      collection do
+        get :daily
+        post :bulk_create
+      end
+    end
+
+    resources :pin_locations
+    resources :pin_placements, only: [ :index, :destroy ] do
+      collection do
+        get :daily
+        post :bulk_create
+      end
+    end
+
+    resources :mow_patterns
+    resources :mow_entries, only: [ :index, :destroy ] do
+      collection do
+        get :daily
+        post :bulk_create
+      end
+    end
+  end
+
+  # User Preferences
+  post "user_preferences/update_nav_order", to: "user_preferences#update_nav_order"
+
+  # Time Clock
+  resources :time_clock, only: [ :index ] do
+    collection do
+      post "clock_in/:employee_id", to: "time_clock#clock_in", as: :clock_in
+      post "clock_out/:employee_id", to: "time_clock#clock_out", as: :clock_out
+    end
+  end
+
   # Workboard - Job Management
   namespace :workboard do
     resources :jobs do

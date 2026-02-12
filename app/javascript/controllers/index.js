@@ -10,5 +10,8 @@ application.register("batch-sortable", BatchSortableController)
 import HelloController from "./hello_controller"
 application.register("hello", HelloController)
 
+import NavSortableController from "./nav_sortable_controller"
+application.register("nav-sortable", NavSortableController)
+
 import SortableController from "./sortable_controller"
 application.register("sortable", SortableController)

@@ -1,0 +1,24 @@
+
+/* Sortable Navigation Styles */
+.sortable-ghost {
+  opacity: 0.4;
+  background: #e3f2fd;
+}
+
+.sortable-drag {
+  cursor: move;
+}
+
+.nav-item {
+  cursor: move;
+  transition: all 0.3s ease;
+}
+
+.nav-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.nav-link {
+  cursor: pointer;
+  user-select: none;
+}

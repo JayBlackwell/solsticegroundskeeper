@@ -1,0 +1,57 @@
+<%= form_with model: @mow_pattern, url: @mow_pattern.persisted? ? turf_management_mow_pattern_path(@mow_pattern) : turf_management_mow_patterns_path, local: true do |f| %>
+  <% if @mow_pattern.errors.any? %>
+    <div class="alert alert-danger">
+      <h5><%= pluralize(@mow_pattern.errors.count, "error") %> prohibited this mow pattern from being saved:</h5>
+      <ul class="mb-0">
+        <% @mow_pattern.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="mb-3">
+    <%= f.label :name, class: "form-label" %>
+    <%= f.text_field :name, class: "form-control", placeholder: "e.g., Greens - Front 9" %>
+  </div>
+
+  <div class="mb-3">
+    <%= f.label :area_type, "Area Type", class: "form-label" %>
+    <%= f.select :area_type,
+                options_for_select([
+                  ['- Select Area Type -', ''],
+                  ['Greens', 'greens'],
+                  ['Tees', 'tees'],
+                  ['Fairways', 'fairways'],
+                  ['Roughs', 'roughs'],
+                  ['Practice', 'practice']
+                ], @mow_pattern.area_type),
+                {}, class: "form-select" %>
+    <div class="form-text">Optional: categorize by turf area</div>
+  </div>
+
+  <div class="mb-3">
+    <%= f.label :description, class: "form-label" %>
+    <%= f.text_area :description, class: "form-control", rows: 3, placeholder: "Optional description of this mow pattern" %>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <%= f.label :sort_order, class: "form-label" %>
+      <%= f.number_field :sort_order, class: "form-control", value: @mow_pattern.sort_order || 0 %>
+      <div class="form-text">Lower numbers appear first in lists</div>
+    </div>
+
+    <div class="col-md-6 mb-3">
+      <div class="form-check mt-4">
+        <%= f.check_box :is_active, class: "form-check-input" %>
+        <%= f.label :is_active, "Active", class: "form-check-label" %>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex justify-content-between">
+    <%= link_to "Cancel", turf_management_mow_patterns_path, class: "btn btn-outline-secondary" %>
+    <%= f.submit @mow_pattern.persisted? ? "Update Mow Pattern" : "Create Mow Pattern", class: "btn btn-primary" %>
+  </div>
+<% end %>

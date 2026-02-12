@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_02_06_113803) do
+ActiveRecord::Schema[7.1].define(version: 2026_02_11_155925) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pgcrypto"
   enable_extension "plpgsql"
@@ -300,6 +300,32 @@ ActiveRecord::Schema[7.1].define(version: 2026_02_06_113803) do
     t.index ["gdd_date", "base_temperature_f"], name: "index_gdd_on_date_and_base_temp", unique: true
   end
 
+  create_table "hoc_areas", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "name", null: false
+    t.string "measurement_unit", default: "inches", null: false
+    t.integer "sort_order", default: 0, null: false
+    t.boolean "is_active", default: true, null: false
+    t.datetime "deleted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["deleted_at"], name: "index_hoc_areas_on_deleted_at"
+    t.index ["sort_order"], name: "index_hoc_areas_on_sort_order"
+  end
+
+  create_table "hoc_readings", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "hoc_area_id", null: false
+    t.date "reading_date", null: false
+    t.decimal "measurement", precision: 5, scale: 3, null: false
+    t.text "notes"
+    t.datetime "deleted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["deleted_at"], name: "index_hoc_readings_on_deleted_at"
+    t.index ["hoc_area_id", "reading_date"], name: "index_hoc_readings_on_hoc_area_id_and_reading_date"
+    t.index ["hoc_area_id"], name: "index_hoc_readings_on_hoc_area_id"
+    t.index ["reading_date"], name: "index_hoc_readings_on_reading_date"
+  end
+
   create_table "inventory_items", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "name", limit: 200, null: false
     t.string "part_number", limit: 100
@@ -368,6 +394,34 @@ ActiveRecord::Schema[7.1].define(version: 2026_02_06_113803) do
     t.index ["task_id"], name: "index_jobs_on_task_id"
   end
 
+  create_table "mow_entries", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "mow_pattern_id", null: false
+    t.date "mow_date", null: false
+    t.string "direction", null: false
+    t.text "notes"
+    t.datetime "deleted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["deleted_at"], name: "index_mow_entries_on_deleted_at"
+    t.index ["mow_date"], name: "index_mow_entries_on_mow_date"
+    t.index ["mow_pattern_id", "mow_date"], name: "index_mow_entries_on_mow_pattern_id_and_mow_date"
+    t.index ["mow_pattern_id"], name: "index_mow_entries_on_mow_pattern_id"
+  end
+
+  create_table "mow_patterns", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "name", null: false
+    t.text "description"
+    t.string "area_type"
+    t.boolean "is_active", default: true, null: false
+    t.integer "sort_order", default: 0, null: false
+    t.datetime "deleted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["area_type"], name: "index_mow_patterns_on_area_type"
+    t.index ["deleted_at"], name: "index_mow_patterns_on_deleted_at"
+    t.index ["sort_order"], name: "index_mow_patterns_on_sort_order"
+  end
+
   create_table "notifications", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "user_id", null: false
     t.string "notification_type", limit: 50, null: false
@@ -401,6 +455,24 @@ ActiveRecord::Schema[7.1].define(version: 2026_02_06_113803) do
     t.datetime "updated_at", null: false
     t.datetime "deleted_at"
     t.index ["employee_id"], name: "index_overtime_rules_on_employee_id"
+  end
+
+  create_table "pin_locations", force: :cascade do |t|
+    t.string "name"
+    t.datetime "deleted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "pin_placements", force: :cascade do |t|
+    t.bigint "pin_location_id", null: false
+    t.date "placement_date"
+    t.integer "hole_number"
+    t.text "notes"
+    t.datetime "deleted_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["pin_location_id"], name: "index_pin_placements_on_pin_location_id"
   end
 
   create_table "report_schedules", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -592,6 +664,16 @@ ActiveRecord::Schema[7.1].define(version: 2026_02_06_113803) do
     t.index ["job_id"], name: "index_time_entries_on_job_id"
   end
 
+  create_table "user_preferences", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "preference_key", null: false
+    t.text "preference_value"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "preference_key"], name: "index_user_preferences_on_user_id_and_preference_key", unique: true
+    t.index ["user_id"], name: "index_user_preferences_on_user_id"
+  end
+
   create_table "users", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
@@ -710,14 +792,17 @@ ActiveRecord::Schema[7.1].define(version: 2026_02_06_113803) do
   add_foreign_key "geo_notes", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "geo_notes", "users", column: "resolved_by_id", on_delete: :nullify
   add_foreign_key "growing_degree_days", "weather_data", column: "weather_data_id", on_delete: :nullify
+  add_foreign_key "hoc_readings", "hoc_areas"
   add_foreign_key "job_equipment", "equipment", on_delete: :cascade
   add_foreign_key "job_equipment", "jobs", on_delete: :cascade
   add_foreign_key "job_equipment", "users", column: "assigned_by_id", on_delete: :nullify
   add_foreign_key "jobs", "employees", on_delete: :nullify
   add_foreign_key "jobs", "tasks", on_delete: :restrict
   add_foreign_key "jobs", "users", column: "assigned_by_id", on_delete: :nullify
+  add_foreign_key "mow_entries", "mow_patterns"
   add_foreign_key "notifications", "users", on_delete: :cascade
   add_foreign_key "overtime_rules", "employees", on_delete: :cascade
+  add_foreign_key "pin_placements", "pin_locations"
   add_foreign_key "report_schedules", "reports", on_delete: :cascade
   add_foreign_key "reports", "users", column: "created_by_id", on_delete: :nullify
   add_foreign_key "safety_card_items", "safety_cards", on_delete: :cascade
@@ -731,6 +816,7 @@ ActiveRecord::Schema[7.1].define(version: 2026_02_06_113803) do
   add_foreign_key "teams", "departments", on_delete: :cascade
   add_foreign_key "time_entries", "employees", on_delete: :cascade
   add_foreign_key "time_entries", "jobs", on_delete: :nullify
+  add_foreign_key "user_preferences", "users"
   add_foreign_key "weather_data", "users", column: "recorded_by_id", on_delete: :nullify
   add_foreign_key "work_order_parts", "inventory_items", on_delete: :nullify
   add_foreign_key "work_order_parts", "work_orders", on_delete: :cascade

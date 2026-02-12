@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Display Board - Solstice Groundskeeper</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="turbo-refresh-method" content="morph">
+    <meta name="turbo-refresh-scroll" content="preserve">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
+
+    <style>
+      body {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        overflow-x: hidden;
+      }
+
+      .display-board-container {
+        padding: 1rem;
+        max-width: 100%;
+      }
+
+      .display-header {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      }
+
+      .display-header h1 {
+        margin: 0;
+        color: #2d3748;
+        font-size: 2.5rem;
+        font-weight: 700;
+      }
+
+      .date-display {
+        font-size: 1.5rem;
+        color: #4a5568;
+        margin-top: 0.5rem;
+      }
+
+      .priority-section {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      }
+
+      .priority-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        padding-bottom: 1rem;
+        border-bottom: 3px solid #e2e8f0;
+      }
+
+      .priority-title {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: #2d3748;
+      }
+
+      .job-count {
+        background: #667eea;
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 25px;
+        font-weight: 600;
+      }
+
+      .job-card {
+        background: white;
+        border-left: 5px solid #667eea;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        transition: transform 0.2s;
+      }
+
+      .job-card:hover {
+        transform: translateX(5px);
+      }
+
+      .job-card.status-pending {
+        border-left-color: #fbbf24;
+      }
+
+      .job-card.status-in_progress {
+        border-left-color: #3b82f6;
+      }
+
+      .job-card.status-completed {
+        border-left-color: #10b981;
+      }
+
+      .job-task-name {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #1a202c;
+        margin-bottom: 0.5rem;
+      }
+
+      .job-assignee {
+        font-size: 1.2rem;
+        color: #4a5568;
+        margin-bottom: 0.5rem;
+      }
+
+      .job-status {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        border-radius: 25px;
+        font-weight: 600;
+        font-size: 1rem;
+      }
+
+      .status-pending {
+        background: #fef3c7;
+        color: #92400e;
+      }
+
+      .status-in_progress {
+        background: #dbeafe;
+        color: #1e40af;
+      }
+
+      .status-completed {
+        background: #d1fae5;
+        color: #065f46;
+      }
+
+      .unassigned-section {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+        padding: 1.5rem;
+        margin-top: 1.5rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      }
+
+      .employee-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-top: 1rem;
+      }
+
+      .employee-card {
+        background: white;
+        padding: 1rem;
+        border-radius: 10px;
+        text-align: center;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        border: 2px solid #e2e8f0;
+      }
+
+      .employee-name {
+        font-weight: 600;
+        font-size: 1.1rem;
+        color: #2d3748;
+      }
+
+      .auto-refresh-indicator {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: rgba(255, 255, 255, 0.9);
+        padding: 0.75rem 1.5rem;
+        border-radius: 25px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        font-size: 0.9rem;
+        color: #4a5568;
+      }
+
+      .refresh-icon {
+        display: inline-block;
+        animation: spin 2s linear infinite;
+      }
+
+      @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+
+      /* Responsive adjustments */
+      @media (max-width: 768px) {
+        .display-header h1 {
+          font-size: 1.8rem;
+        }
+
+        .date-display {
+          font-size: 1.2rem;
+        }
+
+        .priority-title {
+          font-size: 1.4rem;
+        }
+
+        .job-task-name {
+          font-size: 1.2rem;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <%= yield %>
+
+    <div class="auto-refresh-indicator">
+      <span class="refresh-icon">🔄</span> Auto-refreshing every 30 seconds
+    </div>
+  </body>
+</html>

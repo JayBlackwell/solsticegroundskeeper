@@ -29,49 +29,15 @@
         </div>
 
         <nav class="sidebar-nav">
-          <ul class="nav flex-column">
-            <li class="nav-item">
-              <%= link_to workboard_jobs_path, class: "nav-link #{current_page?(workboard_jobs_path) ? 'active' : ''}" do %>
-                <i class="bi bi-clipboard-check"></i>
-                <span>Workboard</span>
-              <% end %>
-            </li>
-            <li class="nav-item">
-              <%= link_to tasks_path, class: "nav-link #{current_page?(tasks_path) || current_page?(new_task_path) || (controller_name == 'tasks') ? 'active' : ''}" do %>
-                <i class="bi bi-list-task"></i>
-                <span>Tasks</span>
-              <% end %>
-            </li>
-            <li class="nav-item">
-              <%= link_to employees_path, class: "nav-link #{current_page?(employees_path) ? 'active' : ''}" do %>
-                <i class="bi bi-people"></i>
-                <span>Employees</span>
-              <% end %>
-            </li>
-            <li class="nav-item">
-              <%= link_to equipment_index_path, class: "nav-link #{current_page?(equipment_index_path) ? 'active' : ''}" do %>
-                <i class="bi bi-tools"></i>
-                <span>Equipment</span>
-              <% end %>
-            </li>
-            <li class="nav-item">
-              <%= link_to safety_cards_path, class: "nav-link #{current_page?(safety_cards_path) ? 'active' : ''}" do %>
-                <i class="bi bi-shield-check"></i>
-                <span>Safety</span>
-              <% end %>
-            </li>
-            <li class="nav-item">
-              <%= link_to reports_path, class: "nav-link #{current_page?(reports_path) ? 'active' : ''}" do %>
-                <i class="bi bi-bar-chart"></i>
-                <span>Reports</span>
-              <% end %>
-            </li>
-            <li class="nav-item">
-              <%= link_to dashboard_growing_degree_days_path, class: "nav-link #{current_page?(dashboard_growing_degree_days_path) || current_page?(growing_degree_days_path) || current_page?(weather_data_path) ? 'active' : ''}" do %>
-                <i class="bi bi-thermometer-half"></i>
-                <span>Measurements</span>
-              <% end %>
-            </li>
+          <ul class="nav flex-column" data-controller="nav-sortable">
+            <% sorted_navigation_items.each do |item| %>
+              <li class="nav-item" data-nav-key="<%= item[:nav_key] %>">
+                <%= link_to item[:path], class: "nav-link #{item[:active] ? 'active' : ''}", target: item[:target], title: "Drag to reorder" do %>
+                  <i class="bi <%= item[:icon] %>"></i>
+                  <span><%= item[:label] %></span>
+                <% end %>
+              </li>
+            <% end %>
           </ul>
         </nav>
 

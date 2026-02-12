@@ -1,0 +1,48 @@
+<div class="container-fluid py-4">
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h4 class="mb-0"><i class="bi bi-geo-alt"></i> Pin Locations</h4>
+          <%= link_to new_turf_management_pin_location_path, class: "btn btn-primary" do %>
+            <i class="bi bi-plus-circle"></i> New Pin Location
+          <% end %>
+        </div>
+
+        <div class="card-body">
+          <% if @pin_locations.any? %>
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead class="table-light">
+                  <tr>
+                    <th>Name</th>
+                    <th class="text-center">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% @pin_locations.each do |location| %>
+                    <tr>
+                      <td><%= location.name %></td>
+                      <td class="text-center">
+                        <%= link_to edit_turf_management_pin_location_path(location), class: "btn btn-sm btn-outline-primary" do %>
+                          <i class="bi bi-pencil"></i> Edit
+                        <% end %>
+                        <%= link_to turf_management_pin_location_path(location), method: :delete, data: { confirm: "Are you sure?" }, class: "btn btn-sm btn-outline-danger" do %>
+                          <i class="bi bi-trash"></i> Delete
+                        <% end %>
+                      </td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          <% else %>
+            <div class="alert alert-info">
+              <i class="bi bi-info-circle"></i> No pin locations found. Click "New Pin Location" to add one.
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

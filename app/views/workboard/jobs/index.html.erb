@@ -79,6 +79,10 @@
     </div>
   </div>
 
+
+  <%# Height of Cut Widget %>
+  <%= render "shared/hoc_widget", date: @selected_date %>
+
   <%# Priority-Grouped Jobs %>
   <div data-controller="batch-sortable"
        data-batch-sortable-url-value="<%= reorder_batches_workboard_jobs_path %>"

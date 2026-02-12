@@ -61,6 +61,10 @@ class Employee < ApplicationRecord
     update(clocked_in_at: nil, current_job_id: nil)
   end
 
+  def current_time_entry
+    time_entries.open_entries.order(clock_in_at: :desc).first
+  end
+
   def soft_delete
     update(deleted_at: Time.current, status: :terminated)
   end

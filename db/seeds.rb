@@ -261,3 +261,71 @@ puts "
 - Supervisor: supervisor@solsticegrounds.com / password123
 - Employee: employee@solsticegrounds.com / password123
 "
+
+# Height of Cut Areas
+puts "Creating HOC Areas..."
+HocArea.find_or_create_by!(name: "Greens") do |area|
+  area.measurement_unit = "inches"
+  area.sort_order = 1
+  area.is_active = true
+end
+
+HocArea.find_or_create_by!(name: "Tees") do |area|
+  area.measurement_unit = "inches"
+  area.sort_order = 2
+  area.is_active = true
+end
+
+HocArea.find_or_create_by!(name: "Fairways") do |area|
+  area.measurement_unit = "inches"
+  area.sort_order = 3
+  area.is_active = true
+end
+
+HocArea.find_or_create_by!(name: "Roughs") do |area|
+  area.measurement_unit = "inches"
+  area.sort_order = 4
+  area.is_active = true
+end
+
+puts "HOC Areas created successfully!"
+
+# Pin Locations
+puts "Creating Pin Locations..."
+PinLocation.find_or_create_by!(name: "Front")
+PinLocation.find_or_create_by!(name: "Middle")
+PinLocation.find_or_create_by!(name: "Back")
+PinLocation.find_or_create_by!(name: "Front Left")
+PinLocation.find_or_create_by!(name: "Front Right")
+PinLocation.find_or_create_by!(name: "Back Left")
+PinLocation.find_or_create_by!(name: "Back Right")
+
+puts "Pin Locations created successfully!"
+
+# Mow Patterns
+puts "Creating Mow Patterns..."
+MowPattern.find_or_create_by!(name: "Greens", area_type: "greens") do |pattern|
+  pattern.description = "Mowing pattern for greens"
+  pattern.sort_order = 1
+  pattern.is_active = true
+end
+
+MowPattern.find_or_create_by!(name: "Tees", area_type: "tees") do |pattern|
+  pattern.description = "Mowing pattern for tees"
+  pattern.sort_order = 2
+  pattern.is_active = true
+end
+
+MowPattern.find_or_create_by!(name: "Fairways", area_type: "fairways") do |pattern|
+  pattern.description = "Mowing pattern for fairways"
+  pattern.sort_order = 3
+  pattern.is_active = true
+end
+
+MowPattern.find_or_create_by!(name: "Roughs", area_type: "roughs") do |pattern|
+  pattern.description = "Mowing pattern for roughs"
+  pattern.sort_order = 4
+  pattern.is_active = true
+end
+
+puts "Mow Patterns created successfully!"

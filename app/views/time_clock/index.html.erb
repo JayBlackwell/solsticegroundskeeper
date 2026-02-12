@@ -1,0 +1,137 @@
+<div class="container-fluid py-4">
+  <div class="row mb-4">
+    <div class="col-12">
+      <h1 class="display-6"><i class="bi bi-clock"></i> Time Clock</h1>
+      <p class="text-muted">Clock in and out for employees</p>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <!-- Currently Clocked In -->
+    <div class="col-md-6">
+      <div class="card h-100">
+        <div class="card-header bg-success text-white">
+          <h5 class="mb-0"><i class="bi bi-clock-fill"></i> Currently Clocked In (<%= @current_entries.count %>)</h5>
+        </div>
+        <div class="card-body">
+          <% if @current_entries.any? %>
+            <div class="list-group">
+              <% @current_entries.each do |entry| %>
+                <div class="list-group-item d-flex justify-content-between align-items-center">
+                  <div>
+                    <h6 class="mb-1"><%= entry.employee.full_name %></h6>
+                    <small class="text-muted">
+                      In: <%= entry.clock_in_at.strftime("%I:%M %p") %>
+                      (<%= time_ago_in_words(entry.clock_in_at) %> ago)
+                    </small>
+                  </div>
+                  <%= button_to clock_out_time_clock_index_path(employee_id: entry.employee.id), method: :post, class: "btn btn-sm btn-danger" do %>
+                    <i class="bi bi-box-arrow-right"></i> Clock Out
+                  <% end %>
+                </div>
+              <% end %>
+            </div>
+          <% else %>
+            <div class="alert alert-info mb-0">
+              <i class="bi bi-info-circle"></i> No employees currently clocked in.
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Available Employees -->
+    <div class="col-md-6">
+      <div class="card h-100">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0"><i class="bi bi-people"></i> Available to Clock In</h5>
+        </div>
+        <div class="card-body">
+          <% clocked_in_ids = @current_entries.map(&:employee_id) %>
+          <% available_employees = @employees.where.not(id: clocked_in_ids) %>
+
+          <% if available_employees.any? %>
+            <div class="list-group">
+              <% available_employees.each do |employee| %>
+                <div class="list-group-item d-flex justify-content-between align-items-center">
+                  <div>
+                    <h6 class="mb-1"><%= employee.full_name %></h6>
+                    <small class="text-muted"><%= employee.role.titleize %></small>
+                  </div>
+                  <%= button_to clock_in_time_clock_index_path(employee_id: employee.id), method: :post, class: "btn btn-sm btn-success" do %>
+                    <i class="bi bi-box-arrow-in-right"></i> Clock In
+                  <% end %>
+                </div>
+              <% end %>
+            </div>
+          <% else %>
+            <div class="alert alert-info mb-0">
+              <i class="bi bi-info-circle"></i> All employees are currently clocked in.
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Today's Time Entries -->
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0"><i class="bi bi-calendar-check"></i> Today's Time Entries (<%= Date.current.strftime("%A, %B %d, %Y") %>)</h5>
+        </div>
+        <div class="card-body">
+          <% if @today_entries.any? %>
+            <div class="table-responsive">
+              <table class="table table-striped">
+                <thead>
+                  <tr>
+                    <th>Employee</th>
+                    <th>Clock In</th>
+                    <th>Clock Out</th>
+                    <th>Hours</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% @today_entries.each do |entry| %>
+                    <tr>
+                      <td><%= entry.employee.full_name %></td>
+                      <td><%= entry.clock_in_at.strftime("%I:%M %p") %></td>
+                      <td>
+                        <% if entry.clock_out_at %>
+                          <%= entry.clock_out_at.strftime("%I:%M %p") %>
+                        <% else %>
+                          <span class="badge bg-success">Active</span>
+                        <% end %>
+                      </td>
+                      <td>
+                        <% if entry.clock_out_at %>
+                          <%= number_with_precision(entry.net_hours, precision: 2) %>
+                        <% else %>
+                          <%= number_with_precision(((Time.current - entry.clock_in_at) / 3600), precision: 2) %>
+                        <% end %>
+                      </td>
+                      <td>
+                        <% if entry.clock_out_at %>
+                          <span class="badge bg-secondary">Completed</span>
+                        <% else %>
+                          <span class="badge bg-success">In Progress</span>
+                        <% end %>
+                      </td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          <% else %>
+            <div class="alert alert-info mb-0">
+              <i class="bi bi-info-circle"></i> No time entries for today yet.
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
