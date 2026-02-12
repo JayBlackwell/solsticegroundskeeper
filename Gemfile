@@ -28,7 +28,7 @@ gem "image_processing", "~> 1.12"
 
 # API & Serialization
 gem "active_model_serializers", "~> 0.10"
-gem "pagy", "~> 6.2"
+gem "pagy", "~> 43.2"
 
 # PDF Generation
 gem "wicked_pdf", "~> 2.7"
