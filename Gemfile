@@ -16,7 +16,7 @@ gem "jbuilder"
 # gem "sidekiq-scheduler", "~> 5.0"
 
 # Authentication & Authorization
-gem "devise", "~> 4.9"
+gem "devise", "~> 5.0"
 gem "pundit", "~> 2.3"
 
 # UI Components
