@@ -35,7 +35,7 @@ gem "wicked_pdf", "~> 2.7"
 gem "wkhtmltopdf-binary", "~> 0.12"
 
 # Excel/CSV
-gem "caxlsx", "~> 3.4"
+gem "caxlsx", "~> 4.4"
 gem "caxlsx_rails", "~> 0.6"
 
 gem "tzinfo-data", platforms: %i[ windows jruby ]
